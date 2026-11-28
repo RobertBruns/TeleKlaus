@@ -20,3 +20,7 @@ Bitte prüfen: Nach Start oder Update mit erteilter Berechtigung `registerForRem
 ## Server (Alex)
 
 - `main` enthält jetzt einen Filter: unbeantwortete Fragen geschlossener Sessions erscheinen nicht mehr in `GET /question-batches`. Noch nicht auf Styx.
+
+## Nachtrag: Mitteilung im Vordergrund
+
+Test-Push 1 um 23:57 kam bei geöffneter App nicht sichtbar an, Test-Push 2 mit App im Hintergrund schon. APNs hat beide angenommen. Wenn gewünscht, im `UNUserNotificationCenterDelegate` `willPresent` mit `.banner, .sound` beantworten, damit Mitteilungen auch bei offener App erscheinen.
