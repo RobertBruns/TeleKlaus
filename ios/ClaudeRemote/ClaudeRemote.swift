@@ -198,6 +198,17 @@ private final class Notifications: NSObject, UIApplicationDelegate, UNUserNotifi
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
+        Task {
+            let settings = await UNUserNotificationCenter.current().notificationSettings()
+            switch settings.authorizationStatus {
+            case .authorized, .provisional, .ephemeral:
+                application.registerForRemoteNotifications()
+            case .notDetermined, .denied:
+                break
+            @unknown default:
+                break
+            }
+        }
         #if DEBUG || TELEKLAUS_PERSONAL_CALLS
         Self.calls.startIfEnabled()
         #endif
@@ -207,6 +218,11 @@ private final class Notifications: NSObject, UIApplicationDelegate, UNUserNotifi
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         let value = deviceToken.map { String(format: "%02x", $0) }.joined()
         Task { await Self.store.register(value) }
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        [.banner, .sound]
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter,
@@ -320,9 +336,6 @@ private struct Home: View {
             } message: { Text(store.problem ?? "") }
             .task {
                 if !store.url.isEmpty && !store.token.isEmpty { await store.connect() }
-                if await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .authorized {
-                    UIApplication.shared.registerForRemoteNotifications()
-                }
             }
         }
     }
