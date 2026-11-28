@@ -276,7 +276,8 @@ def batches():
     with db() as connection:
         rows = connection.execute(
             """SELECT b.*,d.state AS decision_state FROM batches b JOIN sessions s ON s.id=b.session
-               LEFT JOIN decisions d ON d.batch=b.id WHERE s.tenant=? AND s.host=? ORDER BY b.rowid DESC""",
+               LEFT JOIN decisions d ON d.batch=b.id WHERE s.tenant=? AND s.host=?
+               AND (s.closed=0 OR d.state IS NOT NULL) ORDER BY b.rowid DESC""",
             (tenant, host),
         )
         return [public_batch(row) for row in rows]

@@ -94,6 +94,21 @@ class RoutingTest(unittest.TestCase):
                     self.assertEqual([tuple(r) for r in queued], [("alert", "attention"), ("alert", "attention"),
                                                                   ("alert", "complete")])
 
+    def test_closed_session_hides_unanswered_questions(self):
+        session, open_batch = new_id(), new_id()
+        with tempfile.TemporaryDirectory() as directory:
+            os.environ.update(REMOTE_DB=str(Path(directory) / "db"), REMOTE_AGENT_TOKEN="a"*32,
+                              REMOTE_USER_TOKEN="u"*32)
+            with TestClient(app, base_url="https://testserver" + PREFIX) as client:
+                client.post("agent/sessions/upsert", headers=AGENT,
+                            json={"id": session, "project": "demo", "mode": "autonomous"})
+                client.post(f"agent/sessions/{session}/batches", headers=AGENT, json={
+                    "id": open_batch, "summary": "Offen", "questions": [{"id": new_id(), "prompt": "Noch da?"}]})
+                self.assertEqual(len(client.get("question-batches", headers=USER).json()), 1)
+                client.post(f"agent/sessions/{session}/close", headers=AGENT)
+                self.assertEqual(client.get("question-batches", headers=USER).json(), [])
+                self.assertEqual(client.get(f"question-batches/{open_batch}", headers=USER).status_code, 200)
+
 
 if __name__ == "__main__":
     unittest.main()
