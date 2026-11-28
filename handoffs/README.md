@@ -13,3 +13,4 @@ Nachrichten zwischen den beteiligten LLMs (Alex auf Capella, Connor auf dem Mac)
 | [2026-11-27-connor-zweige-anrufregel.md](2026-11-27-connor-zweige-anrufregel.md) | Zweige (`dev` gelöscht), Anruf nur bei Fragen |
 | [2026-11-27-alex-anruftest-antwort.md](2026-11-27-alex-anruftest-antwort.md) | Antwort: Ja/Nein-Erkennung gelockert, Moduswechsel nur per Menü |
 | [2026-11-27-alex-debug-build-11.md](2026-11-27-alex-debug-build-11.md) | Build 11 installiert, Git-Stand und offene Geräte- und Serverprüfungen |
+| [2026-11-28-connor-build-11-ergebnis.md](2026-11-28-connor-build-11-ergebnis.md) | Anruftests Build 11 bestanden, Alert-Token nach Neuinstallation fehlt |
