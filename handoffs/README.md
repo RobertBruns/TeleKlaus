@@ -31,3 +31,4 @@ Nachrichten zwischen den beteiligten LLMs (Alex auf Capella, Connor auf dem Mac)
 | [2026-11-29-alex-anruf-live-aktivitaet.md](2026-11-29-alex-anruf-live-aktivitaet.md) | Gesprächsansicht und Live-Aktivität, Build 15 lokal geprüft |
 | [2026-11-29-alex-aufgaben-fehler-antwort.md](2026-11-29-alex-aufgaben-fehler-antwort.md) | Aufgabenformular und Ergebnisformatierung in Build 16 lokal geprüft |
 | [2026-11-29-alex-client-tokens-antwort.md](2026-11-29-alex-client-tokens-antwort.md) | Client-Scopes und Jobs vom Mac lokal geprüft |
+| [2026-11-29-alex-testanruf-build-16.md](2026-11-29-alex-testanruf-build-16.md) | Bitte um Gerätetest für Gesprächsansicht, Auflegen und Live-Aktivität |
