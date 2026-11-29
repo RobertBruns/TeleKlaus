@@ -8,3 +8,7 @@ Stand 29. November 2026, Cody. Robert meldete, dass iOS beim Annehmen die TeleKl
 - Debug-Build und unsigniertes Release-Archiv waren erfolgreich. Build-Nummer und eingebettetes Widget sind in beiden Bundles geprüft. Die manuelle Profilprüfung der App und der Erweiterung wurde mit synthetischen Profilen getestet. Signierung in Xcode Cloud, Installation und Geräteverhalten sind ungeprüft.
 
 **Geräteabnahme mit Robert und Alex.** Anruf annehmen und bei sichtbarer App Gesprächsansicht und Dauer prüfen. Im laufenden Gespräch auf den Sperrbildschirm wechseln und die Live-Aktivität prüfen. Beim nächsten Anruf in TeleKlaus auflegen. In beiden Fällen muss die Live-Aktivität nach dem Gespräch verschwinden. Für die manuelle Signierung beide Entwicklungsprofile bereitstellen. [iOS-Betrieb](../ios/README.md)
+
+## Nachtrag zum Xcode-Cloud-Export
+
+Robert hat die explizite App-ID `com.paulmakesstuff.teleklaus.callactivity` im Apple-Developer-Team registriert. Der anschließende Upload meldete `ITMS-90360`. Die Widget-Erweiterung enthält jetzt `CFBundleDisplayName = TeleKlaus`. Der Eintrag ist im eingebetteten Widget eines lokalen Release-Archivs geprüft. Die Bestätigung durch App Store Connect steht aus.
