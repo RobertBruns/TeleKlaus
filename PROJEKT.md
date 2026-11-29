@@ -6,3 +6,5 @@
 Bringt Entscheidungen aus laufenden Agenten-Aufgaben aufs iPhone: Dispatcher in `backend/`, Agent in `agent/`, App in `ios/`. Stand und nächste Schritte: `handoff.md`; Übergaben an andere Modelle in `handoffs/`.
 
 **Zusammenarbeit:** Wer was macht und wie Übergaben laufen, steht in [ZUSAMMENARBEIT.md](ZUSAMMENARBEIT.md).
+
+**Entscheidungen:** [docs/entscheidungen.md](docs/entscheidungen.md). **Bedienung:** [docs/bedienung.md](docs/bedienung.md).
