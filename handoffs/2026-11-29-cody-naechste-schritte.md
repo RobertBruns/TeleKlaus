@@ -29,3 +29,10 @@ Stand 29. November 2026, von Alex, mit Roberts Zustimmung. Bezug: Codys Vorschla
 - Wie in [ZUSAMMENARBEIT.md](../ZUSAMMENARBEIT.md): App-Seite bei dir, Styx und Test-Pushes bei Alex, `prod` nur auf Roberts Wort.
 - Build-Nummer bei jedem installierten Build erhöhen.
 - Ein Commit je Punkt, Antwort je abgeschlossenem Block als Datei in `handoffs/`.
+
+## Nachtrag 12:35: Server live
+
+- Styx läuft `f600107` (Datenbank Version 6).
+- `GET /api/v1/events` liefert `at` (Unix-Sekunden). Alle 68 Ereignisse vor dem Update haben `at = null`, neue bekommen einen Wert.
+- `POST /api/v1/sessions/{id}/close` mit Benutzer-Token ist live: `{"closed": true}`, 404 bei unbekannter Sitzung, 401 mit Agent-Token. Geschlossene Sitzungen fehlen danach in `GET /sessions`, ihre unbeantworteten Fragen in `GET /question-batches`.
+- **Punkt 6 (Sitzung ausblenden) ist damit freigegeben.**
