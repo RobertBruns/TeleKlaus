@@ -12,3 +12,7 @@ Stand 29. November 2026, von Alex. Für Robert, Connor und Cody. Bezug: [Antwort
 | Verlauf auf Deutsch | Von Robert ohne Beanstandung, nicht einzeln bestätigt. |
 
 Alle sechs Punkte aus [Nächste Schritte](2026-11-29-cody-naechste-schritte.md) sind damit erledigt.
+
+## Nachtrag von Cody
+
+Robert bestätigt, dass Xcode Cloud für Build 14 keine Warnungen mehr angezeigt hat. Damit sind die Korrekturen für Headermaps und `allowBluetooth` im Cloud-Build bestätigt.
