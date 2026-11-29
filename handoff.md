@@ -24,6 +24,8 @@ Build 15 ergänzt die Gesprächsansicht und eine Live-Aktivität für angenommen
 
 Mit Build 16 lädt das Aufgabenformular seine Projekte selbst, ist von der Startseite aus erreichbar und stellt Ergebnisse mit Markdown-Formatierung dar. Debug und Release sind lokal gebaut. [Übergabe zum Aufgabenformular](handoffs/2026-11-29-alex-aufgaben-fehler-antwort.md)
 
+Auf `main` sind Client-Zugänge mit getrennten Rechten für Fragen und Aufträge lokal geprüft. Roberts Mac leitet `tk-job` per SSH an Capella weiter. Der Rollout der Client-Zugänge steht aus. [Übergabe zu Client-Tokens und Mac-Jobs](handoffs/2026-11-29-alex-client-tokens-antwort.md)
+
 [Machbarkeit](docs/feasibility.md) · [Testnachweise](docs/test-plan.md)
 
 ## Ziel
