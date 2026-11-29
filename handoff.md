@@ -14,6 +14,8 @@ Am 27. November 2026 wurde Debug-Build 11 gebaut, signiert und auf Roberts iPhon
 
 Build 12 übernimmt die Korrekturen für zwei Xcode-Cloud-Warnungen. Die traditionellen Header-Suchpfade sind deaktiviert und aktuelle SDKs verwenden `allowBluetoothHFP` für die Freisprechverbindung. Die Bestätigung im nächsten Cloud-Build steht aus.
 
+Build 13 enthält die Verschlüsselungsangabe für App Store Connect. TeleKlaus verwendet die iOS-Systemfunktionen für HTTPS und Schlüsselbund. Die App deklariert deshalb `ITSAppUsesNonExemptEncryption = false`. Ob die wiederkehrende Abfrage entfällt, lässt sich beim nächsten TestFlight-Upload prüfen.
+
 [Machbarkeit](docs/feasibility.md) · [Testnachweise](docs/test-plan.md)
 
 ## Ziel
