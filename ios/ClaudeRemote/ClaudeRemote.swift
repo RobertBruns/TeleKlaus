@@ -1,5 +1,7 @@
+import ActivityKit
 import AVFoundation
 import CallKit
+import OSLog
 import PushKit
 import Speech
 import Security
@@ -231,6 +233,7 @@ private final class Notifications: NSObject, UIApplicationDelegate, UNUserNotifi
             }
         }
         #if DEBUG || TELEKLAUS_PERSONAL_CALLS
+        Self.calls.clearStaleActivities()
         Self.calls.startIfEnabled()
         #endif
         return true
@@ -257,9 +260,29 @@ private final class Notifications: NSObject, UIApplicationDelegate, UNUserNotifi
 @main
 struct ClaudeRemoteApp: App {
     @UIApplicationDelegateAdaptor(Notifications.self) private var notifications
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
-        WindowGroup { Home(store: Notifications.store) }
+        WindowGroup {
+            Home(store: Notifications.store)
+                .showActiveCall()
+            #if DEBUG || TELEKLAUS_PERSONAL_CALLS
+                .onChange(of: scenePhase, initial: true) { _, phase in
+                    if phase == .active { Notifications.calls.startActivityIfPossible() }
+                }
+            #endif
+        }
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func showActiveCall() -> some View {
+        #if DEBUG || TELEKLAUS_PERSONAL_CALLS
+        modifier(ActiveCallOverlay(calls: Notifications.calls))
+        #else
+        self
+        #endif
     }
 }
 
@@ -392,7 +415,7 @@ private struct Home: View {
                     do { try await store.reload() } catch { store.problem = error.localizedDescription }
                 }
             }
-            .sheet(item: $store.selected) { AnswerSheet(store: store, batch: $0) }
+            .sheet(item: $store.selected) { AnswerSheet(store: store, batch: $0).showActiveCall() }
             .alert("TeleKlaus", isPresented: Binding(
                 get: { store.problem != nil }, set: { if !$0 { store.problem = nil } }
             )) {
@@ -482,6 +505,7 @@ private struct JobsView: View {
         .refreshable { await reload() }
         .sheet(isPresented: $creating) {
             NewJobView(store: store, projects: projects) { await reload() }
+                .showActiveCall()
         }
         .alert("Aufgaben", isPresented: Binding(
             get: { problem != nil }, set: { if !$0 { problem = nil } }
@@ -637,9 +661,67 @@ private struct AnswerSheet: View {
 }
 
 #if DEBUG || TELEKLAUS_PERSONAL_CALLS
+private struct ActiveCall {
+    let id: UUID
+    let startedAt = Date()
+    var project: String?
+}
+
+private struct ActiveCallOverlay: ViewModifier {
+    @ObservedObject var calls: VoiceCalls
+    @State private var ending = false
+    @State private var endProblem: String?
+
+    func body(content: Content) -> some View {
+        content
+            .accessibilityHidden(calls.activeCall != nil)
+            .overlay {
+                if let call = calls.activeCall {
+                    ScrollView {
+                        VStack(spacing: 20) {
+                            Image(systemName: "phone.fill")
+                                .font(.largeTitle)
+                                .foregroundStyle(.green)
+                                .accessibilityHidden(true)
+                            Text("Claude").font(.largeTitle).bold()
+                            Text(call.project ?? "Verbindung wird aufgebaut …")
+                                .foregroundStyle(.secondary)
+                            Text(call.startedAt, style: .timer)
+                                .monospacedDigit()
+                            Button("Auflegen", systemImage: "phone.down.fill") {
+                                Task {
+                                    ending = true
+                                    defer { ending = false }
+                                    do { try await calls.endFromApp(call.id) }
+                                    catch { endProblem = error.localizedDescription }
+                                }
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(.red)
+                            .disabled(ending)
+                            if let endProblem {
+                                Text(endProblem).foregroundStyle(.secondary)
+                            }
+                        }
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal, 24)
+                        .padding(.vertical, 48)
+                    }
+                    .background(Color(uiColor: .systemBackground).ignoresSafeArea())
+                    .onChange(of: call.id, initial: true) { _, _ in endProblem = nil }
+                }
+            }
+    }
+}
+
 @MainActor
-private final class VoiceCalls: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
+private final class VoiceCalls: NSObject, ObservableObject, PKPushRegistryDelegate, CXProviderDelegate {
     private let provider: CXProvider
+    private let callController = CXCallController()
+    private let logger = Logger(subsystem: "com.paulmakesstuff.teleklaus", category: "CallActivity")
+    @Published private(set) var activeCall: ActiveCall?
+    private var activity: Activity<CallActivityAttributes>?
     private var registry: PKPushRegistry?
     private var token: String?
     private var callID: UUID?
@@ -682,6 +764,34 @@ private final class VoiceCalls: NSObject, PKPushRegistryDelegate, CXProviderDele
         self.registry = registry
         registry.desiredPushTypes = [.voIP]
         #endif
+    }
+
+    func clearStaleActivities() {
+        let staleActivities = Activity<CallActivityAttributes>.activities.filter { $0.attributes.callID != activeCall?.id }
+        Task {
+            for activity in staleActivities {
+                await activity.end(nil, dismissalPolicy: .immediate)
+            }
+        }
+    }
+
+    func startActivityIfPossible() {
+        guard let call = activeCall, activity == nil, UIApplication.shared.applicationState == .active,
+              ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        do {
+            activity = try Activity.request(
+                attributes: CallActivityAttributes(callID: call.id),
+                content: ActivityContent(state: .init(startedAt: call.startedAt), staleDate: nil),
+                pushType: nil
+            )
+        } catch {
+            logger.error("Live-Aktivität konnte nicht gestartet werden: \(error.localizedDescription)")
+        }
+    }
+
+    func endFromApp(_ id: UUID) async throws {
+        guard activeCall?.id == id else { return }
+        try await callController.request(CXTransaction(action: CXEndCallAction(call: id)))
     }
 
     func registerToken() async {
@@ -775,7 +885,9 @@ private final class VoiceCalls: NSObject, PKPushRegistryDelegate, CXProviderDele
                 try AVAudioSession.sharedInstance().setCategory(.playAndRecord, mode: .voiceChat,
                                                                  options: bluetoothOption)
                 answered = true
+                activeCall = ActiveCall(id: action.callUUID)
                 action.fulfill()
+                startActivityIfPossible()
             } catch {
                 action.fail()
                 finish(action.callUUID, reason: .failed)
@@ -821,6 +933,11 @@ private final class VoiceCalls: NSObject, PKPushRegistryDelegate, CXProviderDele
     private func reset() {
         callID = nil
         answered = false
+        activeCall = nil
+        if let activity {
+            self.activity = nil
+            Task { await activity.end(nil, dismissalPolicy: .immediate) }
+        }
         content?.cancel()
         content = nil
         connection = nil
@@ -835,6 +952,7 @@ private final class VoiceCalls: NSObject, PKPushRegistryDelegate, CXProviderDele
         do {
             let context = try await content.value
             try Task.checkCancellation()
+            activeCall?.project = context.project
             if let batch = context.batch {
                 try await voice.say("Claude fragt im Projekt \(context.project).")
                 let answers: [AnswerRow]

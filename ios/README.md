@@ -13,6 +13,8 @@ Im Debug-Build nach dem Verbinden **Sprachanrufe aktivieren** und Mikrofon sowie
 
 Für den Simulator die App mit dem Startargument `-TeleKlausVoiceTest` starten und **Sprachtest** antippen. Der Test nutzt eine Beispielfrage und braucht keine Dispatcher-Verbindung. PushKit und das Klingeln bei gesperrtem iPhone werden am Gerät geprüft.
 
-`ios/scripts/archive-device.sh` erzeugt ein Debug-Archiv und exportiert eine Development-IPA mit APNs Sandbox. Wenn Xcode das installierte Profil nicht auswählt, kann sein Dateipfad über `TELEKLAUS_PROFILE_PATH` angegeben werden. Das Skript prüft das Profil und signiert die App direkt. Die IPA über Apple Configurator auf das im Profil registrierte iPhone installieren.
+`ios/scripts/archive-device.sh` erzeugt ein Debug-Archiv und exportiert eine Development-IPA mit APNs Sandbox. Bei manueller Signierung `TELEKLAUS_PROFILE_PATH` für die App und `TELEKLAUS_CALL_ACTIVITY_PROFILE_PATH` für `com.paulmakesstuff.teleklaus.callactivity` angeben. Beide Profile müssen das Zielgerät und dasselbe Entwicklungszertifikat abdecken. Das Skript signiert zuerst die Erweiterung und dann die App. Die IPA über Apple Configurator installieren.
 
 Für einen persönlichen TestFlight-Build kann die Anruffunktion in Release mit `SWIFT_ACTIVE_COMPILATION_CONDITIONS=TELEKLAUS_PERSONAL_CALLS` und `VOICE_INFOPLIST_FILE=ClaudeRemote/Info.plist` aktiviert werden. Release verwendet APNs Production.
+
+Wenn iOS TeleKlaus während eines angenommenen Anrufs öffnet, zeigt die App die Gesprächsansicht mit Dauer und **Auflegen**. Ist TeleKlaus im Vordergrund, startet es eine Live-Aktivität für Sperrbildschirm und Dynamic Island. Bei Annahme im Hintergrund beginnt sie, sobald TeleKlaus während des Anrufs in den Vordergrund kommt.

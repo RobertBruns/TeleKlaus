@@ -11,6 +11,7 @@ ipa="$output/export/ClaudeRemote.ipa"
 team=J3T7B3V6YJ
 bundle=com.paulmakesstuff.teleklaus
 profile="${TELEKLAUS_PROFILE_PATH:-}"
+activity_profile="${TELEKLAUS_CALL_ACTIVITY_PROFILE_PATH:-}"
 
 archive_app() {
     xcodebuild archive -project "$root/ios/ClaudeRemote.xcodeproj" -scheme ClaudeRemote \
@@ -20,7 +21,12 @@ archive_app() {
 
 if [[ -n "$profile" ]]; then
     # Xcode 15 cannot select some installed profiles at archive time.
+    if [[ -z "$activity_profile" ]]; then
+        printf '%s\n' 'Set TELEKLAUS_CALL_ACTIVITY_PROFILE_PATH to a development profile for the CallActivity extension.' >&2
+        exit 1
+    fi
     security cms -D -i "$profile" > "$output/profile.plist"
+    security cms -D -i "$activity_profile" > "$output/activity-profile.plist"
     security find-identity -v -p codesigning > "$output/identities.txt"
     identity="$(python3 - "$output" "$team" "$bundle" <<'PY'
 from datetime import datetime, timezone
@@ -32,30 +38,51 @@ import sys
 
 output, team, bundle = sys.argv[1:]
 directory = Path(output)
-profile = plistlib.loads((directory / "profile.plist").read_bytes())
-entitlements = profile["Entitlements"]
-expires = profile["ExpirationDate"].replace(tzinfo=timezone.utc)
-if not (expires > datetime.now(timezone.utc) and profile.get("ProvisionedDevices")
-        and entitlements.get("application-identifier") == f"{team}.{bundle}"
-        and entitlements.get("com.apple.developer.team-identifier") == team
-        and entitlements.get("aps-environment") == "development"
-        and entitlements.get("get-task-allow") is True):
-    sys.exit("An unexpired TeleKlaus development profile with APNs and registered devices is required.")
+
+
+def prepare(profile_file, output_file, app_id, needs_apns):
+    profile = plistlib.loads((directory / profile_file).read_bytes())
+    entitlements = profile["Entitlements"]
+    allowed_id = entitlements.get("application-identifier", "")
+    matches = allowed_id == app_id or (
+        not needs_apns and allowed_id.endswith(".*") and app_id.startswith(allowed_id[:-1])
+    )
+    expires = profile["ExpirationDate"].replace(tzinfo=timezone.utc)
+    devices = set(profile.get("ProvisionedDevices", []))
+    if not (expires > datetime.now(timezone.utc) and devices and matches
+            and entitlements.get("com.apple.developer.team-identifier") == team
+            and entitlements.get("get-task-allow") is True
+            and (not needs_apns or entitlements.get("aps-environment") == "development")):
+        sys.exit(f"An unexpired development profile with registered devices is required for {app_id}.")
+    signed = {"application-identifier": app_id, "com.apple.developer.team-identifier": team, "get-task-allow": True}
+    if needs_apns:
+        signed["aps-environment"] = "development"
+    (directory / output_file).write_bytes(plistlib.dumps(signed))
+    fingerprints = [sha1(certificate).hexdigest().upper() for certificate in profile["DeveloperCertificates"]]
+    return fingerprints, devices
+
+
+app_id = f"{team}.{bundle}"
+app_certs, app_devices = prepare("profile.plist", "Entitlements.plist", app_id, True)
+activity_certs, activity_devices = prepare(
+    "activity-profile.plist", "ActivityEntitlements.plist", app_id + ".callactivity", False
+)
+if not app_devices.intersection(activity_devices):
+    sys.exit("The app and CallActivity development profiles have no registered device in common.")
 identities = set(re.findall(r'^\s*\d+\) ([A-F0-9]{40}) "[^"]+"[ \t]*$',
                             (directory / "identities.txt").read_text(), re.MULTILINE))
-for certificate in profile["DeveloperCertificates"]:
-    fingerprint = sha1(certificate).hexdigest().upper()
-    if fingerprint in identities:
-        break
-else:
-    sys.exit("No local code-signing identity matches the TeleKlaus profile.")
-required = ("application-identifier", "com.apple.developer.team-identifier", "aps-environment", "get-task-allow")
-(directory / "Entitlements.plist").write_bytes(plistlib.dumps({key: entitlements[key] for key in required}))
-print(fingerprint)
+identity = next((fingerprint for fingerprint in app_certs if fingerprint in identities and fingerprint in activity_certs), None)
+if identity is None:
+    sys.exit("No local code-signing identity matches both TeleKlaus profiles.")
+print(identity)
 PY
 )"
     archive_app CODE_SIGNING_ALLOWED=NO
     app="$archive/Products/Applications/ClaudeRemote.app"
+    activity="$app/PlugIns/CallActivity.appex"
+    cp "$activity_profile" "$activity/embedded.mobileprovision"
+    codesign --force --sign "$identity" --entitlements "$output/ActivityEntitlements.plist" \
+        --generate-entitlement-der "$activity"
     cp "$profile" "$app/embedded.mobileprovision"
     codesign --force --sign "$identity" --entitlements "$output/Entitlements.plist" \
         --generate-entitlement-der "$app"
