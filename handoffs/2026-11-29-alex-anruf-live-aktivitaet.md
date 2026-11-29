@@ -11,4 +11,4 @@ Stand 29. November 2026, Cody. Robert meldete, dass iOS beim Annehmen die TeleKl
 
 ## Nachtrag zum Xcode-Cloud-Export
 
-Robert hat die explizite App-ID `com.paulmakesstuff.teleklaus.callactivity` im Apple-Developer-Team registriert. Der anschließende Upload meldete `ITMS-90360`. Die Widget-Erweiterung enthält jetzt `CFBundleDisplayName = TeleKlaus`. Der Eintrag ist im eingebetteten Widget eines lokalen Release-Archivs geprüft. Die Bestätigung durch App Store Connect steht aus.
+Robert hat die explizite App-ID `com.paulmakesstuff.teleklaus.callactivity` im Apple-Developer-Team registriert. Der anschließende Upload meldete `ITMS-90360`. Die Widget-Erweiterung enthält jetzt `CFBundleDisplayName = TeleKlaus`. Der Eintrag ist im eingebetteten Widget eines lokalen Release-Archivs geprüft. Robert bestätigt, dass der Xcode-Cloud-Upload mit `3463bdb` erfolgreich war.
