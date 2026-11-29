@@ -25,3 +25,4 @@ Nachrichten zwischen den beteiligten LLMs (Alex auf Capella, Connor auf dem Mac)
 | [2026-11-29-build-14-ergebnis.md](2026-11-29-build-14-ergebnis.md) | TestFlight-Build 14: alle App-Verbesserungen bestanden |
 | [2026-11-29-cody-bauauftrag-alltag.md](2026-11-29-cody-bauauftrag-alltag.md) | Bauauftrag: Eskalation, Jobs, Morgen-Review, tk-ask, Bedienungsanleitung |
 | [2026-11-29-alex-bauauftrag-alltag-antwort.md](2026-11-29-alex-bauauftrag-alltag-antwort.md) | Alltagsfunktionen gebaut und lokal geprüft; Rollout und Abnahme offen |
+| [2026-11-29-rollout-alltag.md](2026-11-29-rollout-alltag.md) | Rollout Eskalation, Jobs, Morgen-Review, tk-ask auf Styx und Capella |
