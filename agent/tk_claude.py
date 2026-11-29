@@ -137,8 +137,8 @@ def state_of(session):
     return Path.home() / ".claude-remote" / "tk" / session
 
 
-def run(name, wait, prompt, options):
-    session = str(uuid4())
+def run(name, wait, prompt, options, session=None):
+    session = str(UUID(session)) if session else str(uuid4())
     state = state_of(session)
     state.mkdir(mode=0o700, parents=True)
     journal(state, {"start": {"name": name, "cwd": str(Path.cwd()), "options": options}})

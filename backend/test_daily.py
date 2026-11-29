@@ -39,3 +39,29 @@ class DailyTest(unittest.TestCase):
             queue_escalations(connection, 2601)
             queued = [tuple(row) for row in connection.execute("SELECT event,token FROM push_queue ORDER BY rowid")]
             self.assertEqual(queued, [(first, "a" * 64), (second, "a" * 64), (second, "b" * 64)])
+
+    def test_jobs_claim_cancel_and_replay(self):
+        from concurrent.futures import ThreadPoolExecutor
+
+        self.assertEqual(self.client.post("agent/projects", headers=AGENT,
+                                         json={"names": ["Test"]}).json(), {"count": 1})
+        self.assertEqual(self.client.get("projects", headers=USER).json(), ["Test"])
+        job = {"id": new_id(), "project": "Test", "prompt": "Prüfe", "profile": "lesen"}
+        self.assertEqual(self.client.post("jobs", headers=USER, json=job).json()["state"], "queued")
+        self.assertEqual(self.client.post("jobs", headers=USER, json=job).status_code, 200)
+        self.assertEqual(self.client.post("jobs", headers=USER, json={**job, "prompt": "Andere"}).status_code, 409)
+        with ThreadPoolExecutor(max_workers=2) as threads:
+            results = list(threads.map(lambda _: self.client.post("agent/jobs/claim", headers=AGENT), range(2)))
+        self.assertEqual(sorted(response.status_code for response in results), [200, 204])
+        self.assertEqual(next(response.json()["id"] for response in results if response.status_code == 200), job["id"])
+        self.assertEqual(self.client.post(f"jobs/{job['id']}/cancel", headers=USER).status_code, 409)
+        path = f"agent/jobs/{job['id']}/state"
+        complete = {"state": "done", "session": new_id(), "summary": "Erledigt"}
+        self.assertEqual(self.client.post(path, headers=AGENT, json=complete).json()["state"], "done")
+        self.assertEqual(self.client.post(path, headers=AGENT, json=complete).status_code, 200)
+
+        queued = {**job, "id": new_id(), "source": "cron"}
+        self.assertEqual(self.client.post("agent/jobs", headers=AGENT, json=queued).json()["source"], "cron")
+        self.assertEqual(self.client.post(f"jobs/{queued['id']}/cancel", headers=USER).json()["state"], "cancelled")
+        self.assertEqual(self.client.post("agent/jobs/claim", headers=AGENT).status_code, 204)
+        self.assertEqual(self.client.get("jobs", headers=USER).json()[0]["id"], queued["id"])

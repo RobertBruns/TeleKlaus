@@ -29,7 +29,7 @@ def api(path, data=None):
                       headers={"Authorization": "Bearer " + os.environ["REMOTE_AGENT_TOKEN"],
                                "Content-Type": "application/json"})
     with build_opener(NoRedirect()).open(request, timeout=15) as response:
-        return json.load(response)
+        return None if response.status == 204 else json.load(response)
 
 
 def claude(project_path, prompt, option, session):

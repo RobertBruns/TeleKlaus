@@ -5,10 +5,10 @@ import sqlite3
 import time
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 
@@ -363,3 +363,134 @@ def event_detail(event_id: UUID):
         if row is None:
             raise HTTPException(404, "Event not found")
         return dict(row)
+
+
+ProjectName = Annotated[str, Field(min_length=1, max_length=160, pattern=r"^[A-Za-z0-9._-]+$")]
+JobProfile = Literal["lesen", "bearbeiten"]
+
+
+class JobInput(BaseModel):
+    id: UUID
+    project: ProjectName
+    prompt: str = Field(min_length=1, max_length=4000)
+    profile: JobProfile
+
+
+class AgentJobInput(JobInput):
+    source: Literal["cli", "cron"] = "cli"
+
+
+class JobStateInput(BaseModel):
+    state: Literal["running", "done", "failed"]
+    session: UUID | None = None
+    summary: str | None = Field(default=None, max_length=2000)
+
+
+class ProjectsInput(BaseModel):
+    names: list[ProjectName]
+
+
+def owned_job(connection, identifier):
+    row = connection.execute("SELECT * FROM jobs WHERE id=? AND tenant=? AND host=?",
+                             (str(identifier), tenant, host)).fetchone()
+    if row is None:
+        raise HTTPException(404, "Job not found")
+    return dict(row)
+
+
+def add_job(data, source):
+    identity = (tenant, host, data.project, data.prompt, data.profile, source)
+    with db() as connection:
+        previous = connection.execute("SELECT tenant,host,project,prompt,profile,source FROM jobs WHERE id=?",
+                                      (str(data.id),)).fetchone()
+        if previous:
+            if tuple(previous) != identity:
+                raise HTTPException(409, "Job identity conflict")
+        else:
+            project = connection.execute("SELECT 1 FROM projects WHERE name=? AND tenant=? AND host=?",
+                                         (data.project, tenant, host)).fetchone()
+            if project is None:
+                raise HTTPException(404, "Project not found")
+            connection.execute("INSERT INTO jobs(id,tenant,host,project,prompt,profile,source) VALUES(?,?,?,?,?,?,?)",
+                               (str(data.id), *identity))
+        return owned_job(connection, data.id)
+
+
+@app.post(prefix + "/jobs", dependencies=[User])
+def create_job(data: JobInput):
+    return add_job(data, "app")
+
+
+@app.post(prefix + "/agent/jobs", dependencies=[Agent])
+def create_agent_job(data: AgentJobInput):
+    return add_job(data, data.source)
+
+
+@app.get(prefix + "/jobs", dependencies=[User])
+@app.get(prefix + "/agent/jobs", dependencies=[Agent])
+def jobs():
+    with db() as connection:
+        return [dict(row) for row in connection.execute(
+            "SELECT * FROM jobs WHERE tenant=? AND host=? ORDER BY created DESC,rowid DESC LIMIT 50", (tenant, host))]
+
+
+@app.post(prefix + "/jobs/{identifier}/cancel", dependencies=[User])
+def cancel_job(identifier: UUID):
+    with db() as connection:
+        job = owned_job(connection, identifier)
+        if job["state"] == "cancelled":
+            return job
+        if job["state"] != "queued":
+            raise HTTPException(409, "Only queued jobs can be cancelled")
+        connection.execute("UPDATE jobs SET state='cancelled',updated=unixepoch() WHERE id=?", (str(identifier),))
+        return owned_job(connection, identifier)
+
+
+@app.post(prefix + "/agent/jobs/claim", dependencies=[Agent])
+def claim_job():
+    with db() as connection:
+        row = connection.execute(
+            "SELECT id FROM jobs WHERE tenant=? AND host=? AND state='queued' ORDER BY created,rowid LIMIT 1",
+            (tenant, host),
+        ).fetchone()
+        if row is None:
+            return Response(status_code=204)
+        connection.execute("UPDATE jobs SET state='running',updated=unixepoch() WHERE id=?", (row["id"],))
+        return owned_job(connection, row["id"])
+
+
+@app.post(prefix + "/agent/jobs/{identifier}/state", dependencies=[Agent])
+def update_job(identifier: UUID, data: JobStateInput):
+    with db() as connection:
+        job = owned_job(connection, identifier)
+        session = str(data.session) if data.session else job["session"]
+        summary = data.summary if data.summary is not None else job["summary"]
+        target = (data.state, session, summary)
+        if job["session"] and job["session"] != session:
+            raise HTTPException(409, "Job session conflict")
+        if target == (job["state"], job["session"], job["summary"]):
+            return job
+        if job["state"] != "running":
+            raise HTTPException(409, "Only running jobs can change state")
+        connection.execute("UPDATE jobs SET state=?,session=?,summary=?,updated=unixepoch() WHERE id=?",
+                           (*target, str(identifier)))
+        return owned_job(connection, identifier)
+
+
+@app.get(prefix + "/projects", dependencies=[User])
+def projects():
+    with db() as connection:
+        return [row["name"] for row in connection.execute(
+            "SELECT name FROM projects WHERE tenant=? AND host=? ORDER BY name COLLATE NOCASE,name", (tenant, host))]
+
+
+@app.post(prefix + "/agent/projects", dependencies=[Agent])
+def publish_projects(data: ProjectsInput):
+    names = set(data.names)
+    if names.intersection({".", ".."}):
+        raise HTTPException(422, "Invalid project name")
+    with db() as connection:
+        connection.execute("DELETE FROM projects WHERE tenant=? AND host=?", (tenant, host))
+        connection.executemany("INSERT INTO projects VALUES(?,?,?,unixepoch())",
+                               ((name, tenant, host) for name in names))
+    return {"count": len(names)}

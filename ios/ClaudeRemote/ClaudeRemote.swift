@@ -42,6 +42,7 @@ private struct Event: Decodable, Identifiable {
         case "complete": "Fertig"
         case "error": "Fehler"
         case "attention": "Claude wartet"
+        case "resumed": "Claude arbeitet weiter"
         default: "Ereignis"
         }
     }
@@ -288,6 +289,9 @@ private struct Home: View {
                 }
                 #endif
                 if store.connected {
+                    Section("Aufgaben") {
+                        NavigationLink("Aufgaben anzeigen") { JobsView(store: store) }
+                    }
                     Section("Sitzungen") {
                         ForEach(store.sessions) { session in
                             Menu {
@@ -398,6 +402,172 @@ private struct Home: View {
                 if !store.url.isEmpty && !store.token.isEmpty { await store.connect() }
             }
         }
+    }
+}
+
+private struct Job: Decodable, Identifiable {
+    let id: UUID
+    let project: String
+    let prompt: String
+    let state: String
+    let summary: String?
+
+    var status: String {
+        switch state {
+        case "queued": "Wartet"
+        case "running": "Läuft"
+        case "done": "Fertig"
+        case "failed": "Fehlgeschlagen"
+        case "cancelled": "Abgebrochen"
+        default: state
+        }
+    }
+}
+
+private struct NewJob: Encodable {
+    let id: UUID
+    let project: String
+    let prompt: String
+    let profile: String
+}
+
+private struct JobsView: View {
+    let store: Store
+    @State private var jobs: [Job] = []
+    @State private var projects: [String] = []
+    @State private var creating = false
+    @State private var cancelling: UUID?
+    @State private var problem: String?
+
+    var body: some View {
+        List(jobs) { job in
+            NavigationLink {
+                Form {
+                    LabeledContent("Projekt", value: job.project)
+                    LabeledContent("Status", value: job.status)
+                    Section("Auftrag") { Text(job.prompt) }
+                    if let summary = job.summary, !summary.isEmpty {
+                        Section("Ergebnis") { Text(summary) }
+                    }
+                    if job.state == "queued" {
+                        Button("Aufgabe abbrechen", role: .destructive) {
+                            Task { await cancel(job) }
+                        }
+                        .disabled(cancelling != nil)
+                    }
+                }
+                .navigationTitle(job.project)
+            } label: {
+                VStack(alignment: .leading) {
+                    LabeledContent(job.project, value: job.status)
+                    Text(job.prompt).lineLimit(2)
+                    if let summary = job.summary, !summary.isEmpty {
+                        Text(summary).lineLimit(2).foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
+        .navigationTitle("Aufgaben")
+        .toolbar {
+            Button("Neue Aufgabe", systemImage: "plus") {
+                Task {
+                    do {
+                        projects = try await store.fetch("/projects", as: [String].self)
+                        creating = true
+                    } catch { problem = error.localizedDescription }
+                }
+            }
+        }
+        .task { await reload() }
+        .refreshable { await reload() }
+        .sheet(isPresented: $creating) {
+            NewJobView(store: store, projects: projects) { await reload() }
+        }
+        .alert("Aufgaben", isPresented: Binding(
+            get: { problem != nil }, set: { if !$0 { problem = nil } }
+        )) {
+            Button("OK") { problem = nil }
+        } message: { Text(problem ?? "") }
+    }
+
+    private func reload() async {
+        do { jobs = try await store.fetch("/jobs", as: [Job].self) }
+        catch { problem = error.localizedDescription }
+    }
+
+    private func cancel(_ job: Job) async {
+        cancelling = job.id
+        defer { cancelling = nil }
+        do {
+            _ = try await store.request("/jobs/\(job.id.uuidString)/cancel", method: "POST")
+            await reload()
+        } catch {
+            problem = error.localizedDescription
+            await reload()
+        }
+    }
+}
+
+private struct NewJobView: View {
+    @Environment(\.dismiss) private var dismiss
+    let store: Store
+    let projects: [String]
+    let onCreated: () async -> Void
+    @State private var project = ""
+    @State private var prompt = ""
+    @State private var readOnly = false
+    @State private var sending = false
+    @State private var pending: NewJob?
+    @State private var problem: String?
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if projects.isEmpty {
+                    Text("Der Läufer hat noch keine Projekte gemeldet.")
+                } else {
+                    Picker("Projekt", selection: $project) {
+                        ForEach(projects, id: \.self) { Text($0).tag($0) }
+                    }
+                    TextField("Auftrag", text: $prompt, axis: .vertical)
+                        .lineLimit(3...8)
+                    Toggle("Nur lesen", isOn: $readOnly)
+                }
+                if let problem { Text(problem).foregroundStyle(.red) }
+            }
+            .disabled(sending)
+            .navigationTitle("Neue Aufgabe")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Schließen") { dismiss() }.disabled(sending)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Starten") { Task { await submit() } }
+                        .disabled(sending || project.isEmpty || prompt.count > 4000 ||
+                                  prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+            .onAppear { project = projects.first ?? "" }
+        }
+    }
+
+    private func submit() async {
+        sending = true
+        defer { sending = false }
+        let text = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
+        let profile = readOnly ? "lesen" : "bearbeiten"
+        let job: NewJob
+        if let pending, pending.project == project, pending.prompt == text, pending.profile == profile {
+            job = pending
+        } else {
+            job = NewJob(id: UUID(), project: project, prompt: text, profile: profile)
+            pending = job
+        }
+        do {
+            _ = try await store.request("/jobs", method: "POST", body: JSONEncoder().encode(job))
+            await onCreated()
+            dismiss()
+        } catch { problem = error.localizedDescription }
     }
 }
 
