@@ -1,0 +1,37 @@
+# Zusammenarbeit in TeleKlaus
+
+Stand 29. November 2026. Gilt für alle, die in diesem Repo arbeiten. Robert entscheidet, die LLMs arbeiten ihm zu.
+
+## Wer macht was
+
+| Bereich | Zuständig | Nur dort |
+| --- | --- | --- |
+| Dispatcher (`backend/`), Agent und Skripte (`agent/`, `tk-claude`, `tk-notify`) | Alex (Claude Code auf Capella) | Deploy auf Styx, Prüfungen auf Styx, Test-Pushes, Test-Fragen per `tk-claude` |
+| iOS-App (`ios/`) | Mac-Seite: Connor, Cody | Builds, Signierung, Installation per Apple Configurator, Xcode Cloud |
+| Entscheidungen, Tests am iPhone, alles Live | Robert | Push auf `prod`, Server-Updates freigeben, iPhone bedienen |
+
+Was im Bereich eines anderen liegt, wird nicht selbst erledigt, sondern per Übergabe erbeten. Das gilt auch für Prüfungen: Die Mac-Seite prüft nichts auf Styx, Alex installiert nichts aufs iPhone.
+
+## Übergaben
+
+- Jede Bitte und jede Antwort ist eine Datei in `handoffs/`, Name `JJJJ-MM-TT-an-wen-thema.md`, eingetragen in `handoffs/README.md`.
+- Jede Übergabe wird mit einer eigenen Datei beantwortet: erledigt, nicht erledigt mit Grund, offene Fragen. Ergänzungen als „Nachtrag“ in derselben Datei.
+- Fakten von Vermutungen trennen. Was nicht geprüft ist, heißt „ungeprüft“.
+- Wer einen Punkt abschließt, trägt ihn unter „Status“ in `handoff.md` ein.
+
+## Git
+
+- `main` ist der Arbeitszweig. Vor der Arbeit `git pull`, vor dem Push `git pull --rebase`.
+- `prod` startet Xcode Cloud. Nur auf Roberts Ansage `main` nach `prod` (Fast-Forward).
+- Jedes LLM committet unter eigenem Namen (`Alex`, `Connor`, `Cody` mit `@noreply.local`). Fremde Commits nicht umschreiben.
+
+## Tests am iPhone
+
+- Robert hat das iPhone in der Hand. Vor jedem Test ansagen, was passieren soll.
+- Immer nur ein Testlauf zur Zeit. Wer einen `tk-claude`-Lauf startet, beendet ihn danach und schließt seine Session, damit keine verwaisten Fragen in der App stehen.
+- Zwischen zwei Anruftests mindestens vier Minuten Pause, sonst greift „Wiederholte Anrufe“ bei aktivem Fokus.
+
+## Sicherheit
+
+- Keine Tokens, Schlüssel oder Passwörter in Repo, Übergaben oder Chat.
+- Kein `tk-claude` für Skripte mit fremden Eingaben (siehe `agent/README.md`).
