@@ -173,6 +173,13 @@ private final class Store: ObservableObject {
         } catch { problem = error.localizedDescription }
     }
 
+    func closeSession(_ session: Session) async {
+        do {
+            _ = try await request("/sessions/\(session.id)/close", method: "POST")
+            try await reload()
+        } catch { problem = error.localizedDescription }
+    }
+
     func open(_ id: String) async {
         pendingEvent = id
         guard connected, UUID(uuidString: id) != nil else { return }
@@ -290,6 +297,14 @@ private struct Home: View {
                                 }
                             } label: {
                                 LabeledContent(session.project, value: session.mode == "autonomous" ? "Autonom" : "Interaktiv")
+                            }
+                            .swipeActions(allowsFullSwipe: false) {
+                                Button {
+                                    Task { await store.closeSession(session) }
+                                } label: {
+                                    Label("Ausblenden", systemImage: "eye.slash")
+                                }
+                                .tint(.gray)
                             }
                         }
                     }
