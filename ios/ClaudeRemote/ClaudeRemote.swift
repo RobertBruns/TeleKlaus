@@ -244,6 +244,11 @@ struct ClaudeRemoteApp: App {
 
 private struct Home: View {
     @ObservedObject var store: Store
+    private static let buildRevision: String = {
+        guard let file = Bundle.main.url(forResource: "BuildRevision", withExtension: "txt"),
+              let revision = try? String(contentsOf: file, encoding: .utf8) else { return "" }
+        return revision.trimmingCharacters(in: .whitespacesAndNewlines)
+    }()
 
     var body: some View {
         NavigationStack {
@@ -304,7 +309,8 @@ private struct Home: View {
                     }
                 }
                 if let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String {
-                    Text("Build \(build)")
+                    let revision = Self.buildRevision
+                    Text(revision.isEmpty ? "Build \(build)" : "Build \(build) · \(revision)")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
