@@ -652,7 +652,21 @@ private final class VoiceCalls: NSObject, PKPushRegistryDelegate, CXProviderDele
             try Task.checkCancellation()
             if let batch = context.batch {
                 try await voice.say("Claude fragt im Projekt \(context.project).")
-                let answers = try await voice.collect(batch.questions)
+                let answers: [AnswerRow]
+                do {
+                    answers = try await voice.collect(batch.questions)
+                } catch is GermanVoice.UnconfirmedAnswer {
+                    try Task.checkCancellation()
+                    let notification = UNMutableNotificationContent()
+                    notification.title = "Antwort nicht bestätigt"
+                    notification.body = "Zum Öffnen der Frage tippen."
+                    notification.userInfo = ["event_id": id.uuidString.lowercased()]
+                    let request = UNNotificationRequest(identifier: "unconfirmed-\(id.uuidString)",
+                                                        content: notification, trigger: nil)
+                    try await UNUserNotificationCenter.current().add(request)
+                    finish(id, reason: .failed)
+                    return
+                }
                 try Task.checkCancellation()
                 let submission = Submission(id: UUID(), answers: answers)
                 do {
@@ -683,7 +697,11 @@ private final class VoiceCalls: NSObject, PKPushRegistryDelegate, CXProviderDele
         try session.setActive(true)
         defer { try? session.setActive(false, options: .notifyOthersOnDeactivation) }
         let demo = GermanVoice()
-        _ = try await demo.collect([Question(id: "demo", prompt: "Welche Farbe soll der Hintergrund haben?")])
+        do {
+            _ = try await demo.collect([Question(id: "demo", prompt: "Welche Farbe soll der Hintergrund haben?")])
+        } catch is GermanVoice.UnconfirmedAnswer {
+            return
+        }
         try await demo.say("Sprachtest abgeschlossen.")
     }
     #endif
@@ -740,6 +758,8 @@ private final class GermanVoice {
         } while synthesizer.isSpeaking
     }
 
+    struct UnconfirmedAnswer: Error {}
+
     func collect(_ questions: [Question]) async throws -> [AnswerRow] {
         var answers: [AnswerRow] = []
         for question in questions {
@@ -760,7 +780,7 @@ private final class GermanVoice {
                     try await say("Bitte wiederhole deine Antwort.")
                 } else {
                     try await say("Antwort nicht bestätigt. Die Frage bleibt in TeleKlaus offen.")
-                    throw CancellationError()
+                    throw UnconfirmedAnswer()
                 }
             }
         }
