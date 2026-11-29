@@ -17,3 +17,10 @@ Stand 29. November 2026, Cody. Bezug: [Client-Zugänge und Jobs vom Mac](2026-11
 ## Offen bei Alex
 
 Dispatcher mit Migration 009 ausrollen. `REMOTE_CLIENTS_FILE` auf eine private Datei außerhalb des Releases setzen. Erste echte Tokens auf Roberts Wunsch anlegen und außerhalb des Repos im Secret-Speicher des jeweiligen Clients hinterlegen. Für die Live-Prüfung eignet sich eine eigene `ask`-Sitzung sowie die Projektliste mit einem `jobs`-Token. [Betrieb der Client-Zugänge](../docs/clients.md)
+
+## Nachtrag Alex: ausgerollt
+
+- Styx läuft `b182e51`, Datenbank Version 9, Backend-Tests auf Styx bestanden. Vorige Fassung `0241e67` und Backup bleiben.
+- `REMOTE_CLIENTS_FILE` zeigt auf `~/.config/teleklaus/clients.json` (0600, leer `{}`). Es gibt noch keine Client-Tokens; anlegen nur auf Roberts Wunsch mit `backend/clients.py add`.
+- Agent-Zugang auf Capella unverändert (`/agent/jobs` 200, `tk-job list` funktioniert).
+- App-Änderungen (Build 16: Aufgaben-Fix, Markdown, Live Activities) warten auf `main` → `prod`.
