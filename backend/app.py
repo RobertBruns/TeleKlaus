@@ -115,7 +115,7 @@ class DeviceInput(BaseModel):
 
 class StatusInput(BaseModel):
     id: UUID
-    kind: Literal["progress", "complete", "error", "attention"]
+    kind: Literal["progress", "complete", "error", "attention", "resumed"]
     detail: str = Field(default="", max_length=500)
 
 
@@ -162,7 +162,22 @@ def event(connection, session, kind, subject, event_id=None, detail=None):
                WHERE tenant=? AND actor=? AND (kind='alert' OR ?)""",
             (identifier, tenant, actor, kind in call),
         )
+    if kind == "attention":
+        connection.execute(
+            """INSERT INTO escalations(session,event,due) SELECT id,?,? FROM sessions WHERE id=? AND closed=0
+               ON CONFLICT(session) DO UPDATE SET event=excluded.event,due=excluded.due""",
+            (identifier, int(time.time()) + int(os.getenv("REMOTE_ESCALATE_SECONDS", "600")), str(session)),
+        )
+    elif kind == "resumed":
+        clear_escalation(connection, session)
     return identifier
+
+
+def clear_escalation(connection, session):
+    connection.execute("DELETE FROM escalations WHERE session=?", (str(session),))
+    connection.execute("""DELETE FROM push_queue WHERE event IN
+        (SELECT id FROM events WHERE session=? AND kind='attention')
+        AND token IN (SELECT token FROM devices WHERE kind='voip')""", (str(session),))
 
 
 @app.get(prefix + "/health")
@@ -193,6 +208,7 @@ def close(session: UUID):
     with db() as connection:
         owned_session(connection, session)
         connection.execute("UPDATE sessions SET closed=1 WHERE id=?", (str(session),))
+        clear_escalation(connection, session)
         return {"closed": True}
 
 

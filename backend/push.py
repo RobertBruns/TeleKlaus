@@ -5,7 +5,7 @@ import time
 import httpx
 import jwt
 
-from app import db
+from app import actor, db, host, tenant
 
 ENDPOINTS = {"sandbox": "https://api.development.push.apple.com", "production": "https://api.push.apple.com"}
 # Reasons that mean the token itself is dead or belongs to another app: drop the device.
@@ -38,6 +38,19 @@ def environment(stored, default):
     return stored if stored in ENDPOINTS else default
 
 
+def queue_escalations(connection, now):
+    due = connection.execute(
+        """SELECT x.session,x.event FROM escalations x JOIN sessions s ON s.id=x.session
+           WHERE x.due<=? AND s.tenant=? AND s.host=?""", (now, tenant, host)
+    ).fetchall()
+    for session, identifier in due:
+        connection.execute(
+            """INSERT OR IGNORE INTO push_queue SELECT ?,token FROM devices
+               WHERE tenant=? AND actor=? AND kind='voip'""", (identifier, tenant, actor)
+        )
+        connection.execute("DELETE FROM escalations WHERE session=?", (session,))
+
+
 def main():
     key = open(os.environ["REMOTE_APNS_KEY_FILE"], encoding="utf-8").read()
     team, key_id, topic = (os.environ[name] for name in ("REMOTE_APNS_TEAM", "REMOTE_APNS_KEY_ID", "REMOTE_APNS_TOPIC"))
@@ -46,17 +59,25 @@ def main():
     issued = 0
     while True:
         with db() as connection:
-            entries = connection.execute("""SELECT q.event, q.token, d.kind, d.environment FROM push_queue q
-                JOIN devices d ON d.token=q.token ORDER BY q.rowid LIMIT 50""").fetchall()
+            queue_escalations(connection, int(time.time()))
+            entries = connection.execute("""SELECT q.event, q.token, d.kind, d.environment, e.kind AS event_kind FROM push_queue q
+                JOIN devices d ON d.token=q.token JOIN events e ON e.id=q.event ORDER BY q.rowid LIMIT 50""").fetchall()
         if not entries:
             time.sleep(2)
             continue
         retry = False
         dead = set()
         for entry in entries:
-            event, device, kind, stored = entry
+            event, device, kind, stored, event_kind = entry
             if device in dead:
                 continue
+            if kind == "voip" and event_kind == "attention":
+                # A resumed hook can remove it while the worker is processing an earlier entry.
+                with db() as connection:
+                    still_queued = connection.execute("SELECT 1 FROM push_queue WHERE event=? AND token=?",
+                                                      (event, device)).fetchone()
+                if not still_queued:
+                    continue
             if time.time() - issued >= 2400:
                 issued = int(time.time())
                 token = jwt.encode({"iss": team, "iat": issued}, key, algorithm="ES256", headers={"kid": key_id})
