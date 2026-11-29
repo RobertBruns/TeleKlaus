@@ -11,3 +11,5 @@ Beim Update beide eigenen Units stoppen, die Datenbank sichern und das alte Rele
 Lokal im Backend-Verzeichnis `python -B -m unittest -v` ausführen. Die Live-Spezifikation steht unter `/openapi.json`.
 
 Der Dispatcher und Push-Worker unterstützen Eskalationen (Migration 007). `REMOTE_ESCALATE_SECONDS` gibt die Wartezeit bis zum Anruf an, Standard 600 Sekunden. Änderungen an der Einstellung beim Dispatcher vornehmen. Jobs und Projektliste folgen in Migration 008. Der Läufer muss seine Projekte einmal anmelden, bevor ein Benutzer Jobs dafür anlegen kann.
+
+Migration 009 ergänzt die Herkunft von Sitzungen und Aufträgen. Optional aktiviert `REMOTE_CLIENTS_FILE` separate Zugänge aus einer privaten Datei außerhalb des Releases. Das Verwaltungswerkzeug und die Scopes sind in der [Client-Anleitung](../docs/clients.md) beschrieben.

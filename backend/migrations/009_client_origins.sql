@@ -1,0 +1,2 @@
+ALTER TABLE sessions ADD COLUMN client TEXT;
+ALTER TABLE jobs ADD COLUMN client TEXT;

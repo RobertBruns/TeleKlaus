@@ -12,6 +12,8 @@ from fastapi import Depends, FastAPI, HTTPException, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 
+from clients import read_clients, token_digest
+
 app = FastAPI(title="Claude Remote", version="1.0")
 prefix = "/api/v1"
 tenant = os.getenv("REMOTE_TENANT", "personal")
@@ -62,8 +64,37 @@ def authorize(credentials, variable):
         raise HTTPException(401, "Invalid credentials", {"WWW-Authenticate": "Bearer"})
 
 
+def agent_access(credentials):
+    presented = credentials.credentials if credentials else ""
+    if hmac.compare_digest(presented.encode(), os.environ["REMOTE_AGENT_TOKEN"].encode()):
+        return None, ()
+    filename = os.getenv("REMOTE_CLIENTS_FILE")
+    if presented and filename:
+        try:
+            clients = read_clients(Path(filename))
+        except (OSError, ValueError):
+            clients = {}
+        digest = token_digest(presented)
+        for name, entry in clients.items():
+            if hmac.compare_digest(digest, entry["sha256"]):
+                return name, entry["scopes"]
+    raise HTTPException(401, "Invalid credentials", {"WWW-Authenticate": "Bearer"})
+
+
 def agent(credentials: HTTPAuthorizationCredentials | None = Depends(agent_bearer)):
-    authorize(credentials, "REMOTE_AGENT_TOKEN")
+    client, _ = agent_access(credentials)
+    if client is not None:
+        raise HTTPException(403, "Full agent access required")
+
+
+def agent_scope(scope):
+    def scoped(credentials: HTTPAuthorizationCredentials | None = Depends(agent_bearer)):
+        client, scopes = agent_access(credentials)
+        if client is not None and scope not in scopes:
+            raise HTTPException(403, "Client scope required")
+        return client
+
+    return Depends(scoped)
 
 
 def user(credentials: HTTPAuthorizationCredentials | None = Depends(user_bearer)):
@@ -72,6 +103,8 @@ def user(credentials: HTTPAuthorizationCredentials | None = Depends(user_bearer)
 
 Agent = Depends(agent)
 User = Depends(user)
+AskClient = agent_scope("ask")
+JobsClient = agent_scope("jobs")
 Mode = Literal["interactive", "autonomous"]
 
 
@@ -119,9 +152,10 @@ class StatusInput(BaseModel):
     detail: str = Field(default="", max_length=500)
 
 
-def owned_session(connection, session):
+def owned_session(connection, session, client=None):
     row = connection.execute(
-        "SELECT * FROM sessions WHERE id=? AND tenant=? AND host=?", (str(session), tenant, host)
+        "SELECT * FROM sessions WHERE id=? AND tenant=? AND host=? AND (? IS NULL OR client=?)",
+        (str(session), tenant, host, client, client),
     ).fetchone()
     if row is None:
         raise HTTPException(404, "Session not found")
@@ -187,43 +221,55 @@ def health():
     return {"ok": True}
 
 
-@app.post(prefix + "/agent/sessions/upsert", dependencies=[Agent])
-def upsert(data: SessionInput):
+@app.post(prefix + "/agent/sessions/upsert")
+def upsert(data: SessionInput, client: str | None = AskClient):
+    if client is not None and data.mode != "autonomous":
+        raise HTTPException(403, "Ask clients require autonomous mode")
     with db() as connection:
         connection.execute(
-            """INSERT INTO sessions(id,tenant,host,project,mode) VALUES(?,?,?,?,?)
+            """INSERT INTO sessions(id,tenant,host,project,mode,client) VALUES(?,?,?,?,?,?)
                ON CONFLICT(id) DO NOTHING""",
-            (str(data.id), tenant, host, data.project, data.mode),
+            (str(data.id), tenant, host, data.project, data.mode, client),
         )
-        previous = owned_session(connection, data.id)
+        previous = owned_session(connection, data.id, client)
         if previous["project"] != data.project:
             raise HTTPException(409, "Session project conflict")
         connection.execute("UPDATE sessions SET seen=unixepoch() WHERE id=?", (str(data.id),))
-        return dict(owned_session(connection, data.id))
+        return dict(owned_session(connection, data.id, client))
 
 
-@app.post(prefix + "/sessions/{session}/close", dependencies=[User])
-@app.post(prefix + "/agent/sessions/{session}/close", dependencies=[Agent])
-def close(session: UUID):
+def close_session(session, client=None):
     with db() as connection:
-        owned_session(connection, session)
+        owned_session(connection, session, client)
         connection.execute("UPDATE sessions SET closed=1 WHERE id=?", (str(session),))
         clear_escalation(connection, session)
         return {"closed": True}
 
 
-@app.post(prefix + "/agent/sessions/{session}/batches", dependencies=[Agent])
-def create_batch(session: UUID, data: BatchInput):
+@app.post(prefix + "/sessions/{session}/close", dependencies=[User])
+def close(session: UUID):
+    return close_session(session)
+
+
+@app.post(prefix + "/agent/sessions/{session}/close")
+def close_agent_session(session: UUID, client: str | None = AskClient):
+    return close_session(session, client)
+
+
+@app.post(prefix + "/agent/sessions/{session}/batches")
+def create_batch(session: UUID, data: BatchInput, client: str | None = AskClient):
     document = data.model_dump_json(exclude={"id"})
     if len({q.id for q in data.questions}) != len(data.questions):
         raise HTTPException(422, "Question IDs must be unique")
     with db() as connection:
-        owner = owned_session(connection, session)
+        owner = owned_session(connection, session, client)
         existing = connection.execute("SELECT session,content FROM batches WHERE id=?", (str(data.id),)).fetchone()
         if existing is not None:
             if tuple(existing) != (str(session), document):
                 raise HTTPException(409, "Batch identity conflict")
         else:
+            if client is not None and owner["closed"]:
+                raise HTTPException(409, "Session closed")
             if owner["mode"] != "autonomous":
                 raise HTTPException(409, "Session requires autonomous opt-in")
             connection.execute("INSERT INTO batches VALUES(?,?,?)", (str(data.id), str(session), document))
@@ -238,10 +284,10 @@ def status(session: UUID, data: StatusInput):
         return {"id": event(connection, session, data.kind, session, data.id, data.detail or None)}
 
 
-@app.get(prefix + "/agent/sessions/{session}/decisions", dependencies=[Agent])
-def decisions(session: UUID):
+@app.get(prefix + "/agent/sessions/{session}/decisions")
+def decisions(session: UUID, client: str | None = AskClient):
     with db() as connection:
-        owned_session(connection, session)
+        owned_session(connection, session, client)
         rows = connection.execute(
             """SELECT d.id,d.batch,d.content FROM decisions d JOIN batches b ON b.id=d.batch
                WHERE b.session=? AND d.state='pending' ORDER BY d.rowid""", (str(session),)
@@ -249,10 +295,10 @@ def decisions(session: UUID):
         return [{"id": row["id"], "batch": row["batch"], "answers": json.loads(row["content"])} for row in rows]
 
 
-@app.post(prefix + "/agent/sessions/{session}/decisions/{decision}/ack", dependencies=[Agent])
-def acknowledge(session: UUID, decision: UUID):
+@app.post(prefix + "/agent/sessions/{session}/decisions/{decision}/ack")
+def acknowledge(session: UUID, decision: UUID, client: str | None = AskClient):
     with db() as connection:
-        owned_session(connection, session)
+        owned_session(connection, session, client)
         row = connection.execute(
             """SELECT d.state FROM decisions d JOIN batches b ON b.id=d.batch
                WHERE d.id=? AND b.session=?""", (str(decision), str(session))
@@ -398,10 +444,10 @@ def owned_job(connection, identifier):
     return dict(row)
 
 
-def add_job(data, source):
-    identity = (tenant, host, data.project, data.prompt, data.profile, source)
+def add_job(data, source, client=None):
+    identity = (tenant, host, data.project, data.prompt, data.profile, source, client)
     with db() as connection:
-        previous = connection.execute("SELECT tenant,host,project,prompt,profile,source FROM jobs WHERE id=?",
+        previous = connection.execute("SELECT tenant,host,project,prompt,profile,source,client FROM jobs WHERE id=?",
                                       (str(data.id),)).fetchone()
         if previous:
             if tuple(previous) != identity:
@@ -411,7 +457,7 @@ def add_job(data, source):
                                          (data.project, tenant, host)).fetchone()
             if project is None:
                 raise HTTPException(404, "Project not found")
-            connection.execute("INSERT INTO jobs(id,tenant,host,project,prompt,profile,source) VALUES(?,?,?,?,?,?,?)",
+            connection.execute("INSERT INTO jobs(id,tenant,host,project,prompt,profile,source,client) VALUES(?,?,?,?,?,?,?,?)",
                                (str(data.id), *identity))
         return owned_job(connection, data.id)
 
@@ -421,17 +467,29 @@ def create_job(data: JobInput):
     return add_job(data, "app")
 
 
-@app.post(prefix + "/agent/jobs", dependencies=[Agent])
-def create_agent_job(data: AgentJobInput):
-    return add_job(data, data.source)
+@app.post(prefix + "/agent/jobs")
+def create_agent_job(data: AgentJobInput, client: str | None = JobsClient):
+    if client is not None and data.source != "cli":
+        raise HTTPException(403, "Scoped clients may only submit CLI jobs")
+    return add_job(data, data.source, client)
+
+
+def list_jobs(client=None):
+    with db() as connection:
+        return [dict(row) for row in connection.execute(
+            """SELECT * FROM jobs WHERE tenant=? AND host=? AND (? IS NULL OR client=?)
+               ORDER BY created DESC,rowid DESC LIMIT 50""", (tenant, host, client, client)
+        )]
 
 
 @app.get(prefix + "/jobs", dependencies=[User])
-@app.get(prefix + "/agent/jobs", dependencies=[Agent])
 def jobs():
-    with db() as connection:
-        return [dict(row) for row in connection.execute(
-            "SELECT * FROM jobs WHERE tenant=? AND host=? ORDER BY created DESC,rowid DESC LIMIT 50", (tenant, host))]
+    return list_jobs()
+
+
+@app.get(prefix + "/agent/jobs")
+def agent_jobs(client: str | None = JobsClient):
+    return list_jobs(client)
 
 
 @app.post(prefix + "/jobs/{identifier}/cancel", dependencies=[User])
@@ -478,6 +536,7 @@ def update_job(identifier: UUID, data: JobStateInput):
 
 
 @app.get(prefix + "/projects", dependencies=[User])
+@app.get(prefix + "/agent/projects", dependencies=[JobsClient])
 def projects():
     with db() as connection:
         return [row["name"] for row in connection.execute(
