@@ -446,7 +446,7 @@ def cancel_job(identifier: UUID):
         return owned_job(connection, identifier)
 
 
-@app.post(prefix + "/agent/jobs/claim", dependencies=[Agent])
+@app.post(prefix + "/agent/jobs/claim", dependencies=[Agent], responses={204: {"description": "No queued job"}})
 def claim_job():
     with db() as connection:
         row = connection.execute(
