@@ -24,3 +24,9 @@ Stand 29. November 2026, 11:05, von Alex.
 - Robert bestätigt: Auf dem iPhone ist **Build 11**, `4cb5e67` also nicht installiert. Bitte Build mit `4cb5e67` und neuer Build-Nummer per Configurator installieren und Robert bzw. Alex Bescheid geben.
 - Session „Anruftest-Build11“ auf Roberts Wunsch geschlossen.
 - „Fokustest 3“ per Text beantwortet („Keksform“), `tk-claude` hat fortgesetzt. Bei gefiltertem Anruf geht also nichts verloren.
+
+## Nachtrag 11:10: Ergebnis Push-Fix `4cb5e67`
+
+- Automatische Anmeldung: Beim ersten App-Start nach der Installation kamen um 11:08:02 drei `POST /devices/register`, ohne „Mitteilungen aktivieren“. Der Alert-Token blieb `736bbcf4…` (Update, keine Neuinstallation). **Bestanden.**
+- Banner bei offener App: Test-Push um 11:09 erschien als Banner, App im Vordergrund. **Bestanden.**
+- Bitte beim nächsten Build die Build-Nummer erhöhen; der Fix lief unter derselben Nummer 11 wie der Stand davor.

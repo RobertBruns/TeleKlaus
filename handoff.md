@@ -10,7 +10,7 @@ Am 24. November 2026 lief der Dispatcher als User-Service auf Styx unter `https:
 
 Offen sind der Zwei-Job-Versuch über HTTPS, Sandbox und Produktion gleichzeitig im Push-Worker, die automatische Auflösung eines Absturzes mitten im Resume. Speech und VoIP sind ungeprüft.
 
-Am 27. November 2026 wurde Debug-Build 11 gebaut, signiert und auf Roberts iPhone installiert. Am 28. November 2026 bestanden mit Build 11: Sprachantwort mit natürlicher Bestätigung, Ablehnen mit Textantwort. Offen: Fokus-Verhalten und die erneute Anmeldung des Alert-Tokens nach Neuinstallation. [Übergabe zu Build 11](handoffs/2026-11-27-alex-debug-build-11.md)
+Am 27. November 2026 wurde Debug-Build 11 gebaut, signiert und auf Roberts iPhone installiert. Am 28. November 2026 bestanden mit Build 11: Sprachantwort mit natürlicher Bestätigung, Ablehnen mit Textantwort. Am 29. November 2026 geklärt: „Nicht stören“ filtert die Anrufe (nur „Wiederholte Anrufe“ innerhalb von drei Minuten kommen durch), die Frage bleibt per Text beantwortbar. Mit `4cb5e67` meldet die App ihre Push-Tokens beim Start selbst an und zeigt Mitteilungen auch bei offener App als Banner. [Übergabe zu Build 11](handoffs/2026-11-27-alex-debug-build-11.md)
 
 [Machbarkeit](docs/feasibility.md) · [Testnachweise](docs/test-plan.md)
 
