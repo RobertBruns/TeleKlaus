@@ -281,8 +281,17 @@ private struct Home: View {
                         }
                     }
                     Section("Fragen") {
-                        ForEach(store.batches) { batch in
-                            Button(batch.summary) { store.selected = batch }
+                        let open = store.batches.filter { $0.state == "open" }
+                        let answered = store.batches.filter { $0.state != "open" }
+                        ForEach(open + answered) { batch in
+                            Button { store.selected = batch } label: {
+                                if batch.state == "open" {
+                                    Text(batch.summary)
+                                } else {
+                                    LabeledContent(batch.summary, value: "Beantwortet")
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
                         }
                     }
                     Section("Verlauf") {
