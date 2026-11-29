@@ -20,7 +20,7 @@ Die App zeigt jetzt die Commit-Kennung, sortiert offene Fragen nach oben und bes
 
 Auf `main` sind Eskalation für wartende Sitzungen, die Aufgabenwarteschlange, der Morgen-Review und `tk-ask` lokal geprüft. Live-Rollout und Abnahme stehen aus. [Übergabe zum Alltagsstand](handoffs/2026-11-29-alex-bauauftrag-alltag-antwort.md)
 
-Build 15 ergänzt die Gesprächsansicht und eine Live-Aktivität für angenommene Anrufe, sobald TeleKlaus im Vordergrund ist. App und Widget-Erweiterung wurden lokal gebaut. [Übergabe zur Anrufanzeige](handoffs/2026-11-29-alex-anruf-live-aktivitaet.md)
+Build 15 ergänzt die Gesprächsansicht und eine Live-Aktivität für angenommene Anrufe, sobald TeleKlaus im Vordergrund ist. App und Widget-Erweiterung wurden lokal gebaut. Gesprächsansicht, Live-Aktivität beim Sperren und Auflegen sind am iPhone mit Build 16 bestätigt. [Gerätebericht](handoffs/2026-11-29-cody-testanruf-build-16-ergebnis.md) · [Übergabe zur Anrufanzeige](handoffs/2026-11-29-alex-anruf-live-aktivitaet.md)
 
 Mit Build 16 lädt das Aufgabenformular seine Projekte selbst, ist von der Startseite aus erreichbar und stellt Ergebnisse mit Markdown-Formatierung dar. Debug und Release sind lokal gebaut. Debug-Build 16 · `b182e51` ist auf Roberts iPhone installiert. [Testanruf für Build 16](handoffs/2026-11-29-alex-testanruf-build-16.md) · [Übergabe zum Aufgabenformular](handoffs/2026-11-29-alex-aufgaben-fehler-antwort.md)
 
