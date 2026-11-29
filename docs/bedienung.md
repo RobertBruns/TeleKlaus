@@ -12,11 +12,13 @@
 
 Unter **Aufgaben** siehst du den Stand und das Ergebnis. Tippe auf eine Aufgabe für den ganzen Auftragstext. Solange dort **Wartet** steht, kannst du sie abbrechen. Eine Aufgabe, die auf deine Antwort wartet, hält auch die nächste Aufgabe auf.
 
-In einer laufenden Claude-Sitzung kannst du Claude bitten, eine Aufgabe einzureihen, zum Beispiel mit:
+Auf dem Mac oder in einer Claude-Sitzung auf Capella kannst du eine Aufgabe auch mit `tk-job` einreihen:
 
 ```sh
 tk-job new TeleKlaus "Schau nach, ob die letzten Änderungen einen Test brauchen." --profil lesen
 ```
+
+Auf dem Mac leitet `tk-job` den Auftrag per SSH weiter. `tk-job list` zeigt die letzten Aufgaben. Aufträge aus der App, vom Mac und aus Claude-Sitzungen laufen immer auf Capellas Kopie des Projekts.
 
 ## Antworten
 

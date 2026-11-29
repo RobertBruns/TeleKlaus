@@ -1,0 +1,10 @@
+#!/bin/bash
+set -euo pipefail
+
+# OpenSSH passes a command string to Capella's Bash. Quote each argument for that shell.
+remote='export PATH="$HOME/bin:$HOME/.local/bin:$PATH"; exec "$HOME/bin/tk-job"'
+for argument in "$@"; do
+    printf -v quoted '%q' "$argument"
+    remote+=" $quoted"
+done
+exec ssh -o BatchMode=yes -o ConnectTimeout=10 paule@capella.uberspace.de "$remote"
