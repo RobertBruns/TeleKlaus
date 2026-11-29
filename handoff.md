@@ -18,6 +18,8 @@ Build 13 enthält die Verschlüsselungsangabe für App Store Connect. TeleKlaus 
 
 Die App zeigt jetzt die Commit-Kennung, sortiert offene Fragen nach oben und beschriftet den Verlauf auf Deutsch. Bei unbestätigter Sprachantwort führt eine lokale Mitteilung zur Frage. Debug und Release sind lokal gebaut. [Übergabe zu den App-Änderungen](handoffs/2026-11-29-alex-app-naechste-schritte-antwort.md)
 
+Auf `main` sind Eskalation für wartende Sitzungen, die Aufgabenwarteschlange, der Morgen-Review und `tk-ask` lokal geprüft. Live-Rollout und Abnahme stehen aus. [Übergabe zum Alltagsstand](handoffs/2026-11-29-alex-bauauftrag-alltag-antwort.md)
+
 [Machbarkeit](docs/feasibility.md) · [Testnachweise](docs/test-plan.md)
 
 ## Ziel
@@ -55,7 +57,7 @@ Voice und CallKit erst nach erfolgreicher Machbarkeitsprüfung.
 - Installations-, Update- und Rollback-Anleitung liefern.
 
 ## Unverhandelbare Regeln
-- Keine Anrufe aus interaktiven Sessions.
+- Interaktive Sessions senden zuerst einen normalen Push. Nach Rollout des Alltagsstands kann ein Anruf folgen, wenn die Sitzung nach der Eskalationsfrist noch wartet.
 - Keine blinde tmux-Tastatureingabe.
 - Stop-Hook bedeutet nicht Aufgabenabschluss.
 - Antworten niemals als Shell-Befehle ausführen.
