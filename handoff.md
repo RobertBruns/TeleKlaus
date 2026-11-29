@@ -22,6 +22,8 @@ Auf `main` sind Eskalation für wartende Sitzungen, die Aufgabenwarteschlange, d
 
 Build 15 ergänzt die Gesprächsansicht und eine Live-Aktivität für angenommene Anrufe, sobald TeleKlaus im Vordergrund ist. App und Widget-Erweiterung wurden lokal gebaut. [Übergabe zur Anrufanzeige](handoffs/2026-11-29-alex-anruf-live-aktivitaet.md)
 
+Mit Build 16 lädt das Aufgabenformular seine Projekte selbst, ist von der Startseite aus erreichbar und stellt Ergebnisse mit Markdown-Formatierung dar. Debug und Release sind lokal gebaut. [Übergabe zum Aufgabenformular](handoffs/2026-11-29-alex-aufgaben-fehler-antwort.md)
+
 [Machbarkeit](docs/feasibility.md) · [Testnachweise](docs/test-plan.md)
 
 ## Ziel

@@ -288,6 +288,7 @@ private extension View {
 
 private struct Home: View {
     @ObservedObject var store: Store
+    @State private var creatingJob = false
     private static let buildRevision: String = {
         guard let file = Bundle.main.url(forResource: "BuildRevision", withExtension: "txt"),
               let revision = try? String(contentsOf: file, encoding: .utf8) else { return "" }
@@ -313,6 +314,7 @@ private struct Home: View {
                 #endif
                 if store.connected {
                     Section("Aufgaben") {
+                        Button("Neue Aufgabe", systemImage: "plus") { creatingJob = true }
                         NavigationLink("Aufgaben anzeigen") { JobsView(store: store) }
                     }
                     Section("Sitzungen") {
@@ -416,6 +418,7 @@ private struct Home: View {
                 }
             }
             .sheet(item: $store.selected) { AnswerSheet(store: store, batch: $0).showActiveCall() }
+            .sheet(isPresented: $creatingJob) { NewJobView(store: store).showActiveCall() }
             .alert("TeleKlaus", isPresented: Binding(
                 get: { store.problem != nil }, set: { if !$0 { store.problem = nil } }
             )) {
@@ -434,6 +437,13 @@ private struct Job: Decodable, Identifiable {
     let prompt: String
     let state: String
     let summary: String?
+
+    var formattedSummary: AttributedString? {
+        guard let summary, !summary.isEmpty else { return nil }
+        return (try? AttributedString(markdown: summary, options: .init(
+            interpretedSyntax: .inlineOnlyPreservingWhitespace
+        ))) ?? AttributedString(summary)
+    }
 
     var status: String {
         switch state {
@@ -457,7 +467,6 @@ private struct NewJob: Encodable {
 private struct JobsView: View {
     let store: Store
     @State private var jobs: [Job] = []
-    @State private var projects: [String] = []
     @State private var creating = false
     @State private var cancelling: UUID?
     @State private var problem: String?
@@ -469,7 +478,7 @@ private struct JobsView: View {
                     LabeledContent("Projekt", value: job.project)
                     LabeledContent("Status", value: job.status)
                     Section("Auftrag") { Text(job.prompt) }
-                    if let summary = job.summary, !summary.isEmpty {
+                    if let summary = job.formattedSummary {
                         Section("Ergebnis") { Text(summary) }
                     }
                     if job.state == "queued" {
@@ -484,7 +493,7 @@ private struct JobsView: View {
                 VStack(alignment: .leading) {
                     LabeledContent(job.project, value: job.status)
                     Text(job.prompt).lineLimit(2)
-                    if let summary = job.summary, !summary.isEmpty {
+                    if let summary = job.formattedSummary {
                         Text(summary).lineLimit(2).foregroundStyle(.secondary)
                     }
                 }
@@ -492,19 +501,12 @@ private struct JobsView: View {
         }
         .navigationTitle("Aufgaben")
         .toolbar {
-            Button("Neue Aufgabe", systemImage: "plus") {
-                Task {
-                    do {
-                        projects = try await store.fetch("/projects", as: [String].self)
-                        creating = true
-                    } catch { problem = error.localizedDescription }
-                }
-            }
+            Button("Neue Aufgabe", systemImage: "plus") { creating = true }
         }
         .task { await reload() }
         .refreshable { await reload() }
         .sheet(isPresented: $creating) {
-            NewJobView(store: store, projects: projects) { await reload() }
+            NewJobView(store: store) { await reload() }
                 .showActiveCall()
         }
         .alert("Aufgaben", isPresented: Binding(
@@ -535,8 +537,8 @@ private struct JobsView: View {
 private struct NewJobView: View {
     @Environment(\.dismiss) private var dismiss
     let store: Store
-    let projects: [String]
-    let onCreated: () async -> Void
+    var onCreated: () async -> Void = {}
+    @State private var projects: [String]?
     @State private var project = ""
     @State private var prompt = ""
     @State private var readOnly = false
@@ -547,15 +549,21 @@ private struct NewJobView: View {
     var body: some View {
         NavigationStack {
             Form {
-                if projects.isEmpty {
-                    Text("Der Läufer hat noch keine Projekte gemeldet.")
-                } else {
-                    Picker("Projekt", selection: $project) {
-                        ForEach(projects, id: \.self) { Text($0).tag($0) }
+                if let projects {
+                    if projects.isEmpty {
+                        Text("Der Läufer hat noch keine Projekte gemeldet.")
+                    } else {
+                        Picker("Projekt", selection: $project) {
+                            ForEach(projects, id: \.self) { Text($0).tag($0) }
+                        }
+                        TextField("Auftrag", text: $prompt, axis: .vertical)
+                            .lineLimit(3...8)
+                        Toggle("Nur lesen", isOn: $readOnly)
                     }
-                    TextField("Auftrag", text: $prompt, axis: .vertical)
-                        .lineLimit(3...8)
-                    Toggle("Nur lesen", isOn: $readOnly)
+                } else if problem == nil {
+                    ProgressView("Projekte werden geladen")
+                } else {
+                    Button("Erneut laden") { Task { await loadProjects() } }
                 }
                 if let problem { Text(problem).foregroundStyle(.red) }
             }
@@ -571,8 +579,17 @@ private struct NewJobView: View {
                                   prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
-            .onAppear { project = projects.first ?? "" }
+            .task { await loadProjects() }
         }
+    }
+
+    private func loadProjects() async {
+        problem = nil
+        do {
+            let names = try await store.fetch("/projects", as: [String].self)
+            project = names.first ?? ""
+            projects = names
+        } catch { problem = error.localizedDescription }
     }
 
     private func submit() async {
