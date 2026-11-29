@@ -32,6 +32,19 @@ private struct Event: Decodable, Identifiable {
     let kind: String
     let subject: String
     let detail: String?
+    let at: Double?
+
+    var title: String {
+        switch kind {
+        case "question": "Frage gestellt"
+        case "decision": "Antwort gesendet"
+        case "acknowledged": "Claude hat bestätigt"
+        case "complete": "Fertig"
+        case "error": "Fehler"
+        case "attention": "Claude wartet"
+        default: "Ereignis"
+        }
+    }
 }
 
 private struct AnswerRow: Encodable {
@@ -296,7 +309,24 @@ private struct Home: View {
                     }
                     Section("Verlauf") {
                         ForEach(store.events) { event in
-                            LabeledContent(event.kind, value: store.sessions.first { $0.id == event.session }?.project ?? event.session)
+                            let project = store.sessions.first { $0.id == event.session }?.project ?? event.session
+                            LabeledContent {
+                                Text(project)
+                            } label: {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(event.title)
+                                    if event.kind == "attention", let detail = event.detail, !detail.isEmpty {
+                                        Text(detail)
+                                            .font(.footnote)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let at = event.at {
+                                        Text(Date(timeIntervalSince1970: at), format: .dateTime.day().month().hour().minute())
+                                            .font(.footnote)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
+                            }
                         }
                     }
                     Button("Mitteilungen aktivieren") {
