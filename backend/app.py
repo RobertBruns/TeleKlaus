@@ -2,6 +2,7 @@ import hmac
 import json
 import os
 import sqlite3
+import time
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Literal
@@ -152,8 +153,8 @@ def event(connection, session, kind, subject, event_id=None, detail=None):
         if tuple(previous) != identity:
             raise HTTPException(409, "Event identity conflict")
         return identifier
-    connection.execute("INSERT INTO events(id,session,kind,subject,detail) VALUES(?,?,?,?,?)",
-                       (identifier, *identity, detail))
+    connection.execute("INSERT INTO events(id,session,kind,subject,detail,at) VALUES(?,?,?,?,?,?)",
+                       (identifier, *identity, detail, int(time.time())))
     alert, call = {"question", "complete", "error", "attention"}, {"question"}
     if kind in alert:
         connection.execute(
@@ -186,6 +187,7 @@ def upsert(data: SessionInput):
         return dict(owned_session(connection, data.id))
 
 
+@app.post(prefix + "/sessions/{session}/close", dependencies=[User])
 @app.post(prefix + "/agent/sessions/{session}/close", dependencies=[Agent])
 def close(session: UUID):
     with db() as connection:

@@ -87,7 +87,7 @@ class RoutingTest(unittest.TestCase):
                 for kind in ("attention", "complete"):
                     client.post(f"agent/sessions/{session}/events", headers=AGENT, json={"id": new_id(), "kind": kind})
                 with db() as connection:
-                    self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 5)
+                    self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 6)
                     queued = connection.execute(
                         "SELECT d.kind, e.kind FROM push_queue q JOIN devices d ON d.token=q.token "
                         "JOIN events e ON e.id=q.event ORDER BY e.seq, d.kind").fetchall()
@@ -105,8 +105,11 @@ class RoutingTest(unittest.TestCase):
                 client.post(f"agent/sessions/{session}/batches", headers=AGENT, json={
                     "id": open_batch, "summary": "Offen", "questions": [{"id": new_id(), "prompt": "Noch da?"}]})
                 self.assertEqual(len(client.get("question-batches", headers=USER).json()), 1)
-                client.post(f"agent/sessions/{session}/close", headers=AGENT)
+                self.assertIsInstance(client.get("events", headers=USER).json()[0]["at"], int)
+                self.assertEqual(client.post(f"sessions/{session}/close", headers=AGENT).status_code, 401)
+                self.assertEqual(client.post(f"sessions/{session}/close", headers=USER).json(), {"closed": True})
                 self.assertEqual(client.get("question-batches", headers=USER).json(), [])
+                self.assertEqual(client.get("sessions", headers=USER).json(), [])
                 self.assertEqual(client.get(f"question-batches/{open_batch}", headers=USER).status_code, 200)
 
 
