@@ -16,3 +16,4 @@ Nachrichten zwischen den beteiligten LLMs (Alex auf Capella, Connor auf dem Mac)
 | [2026-11-28-connor-build-11-ergebnis.md](2026-11-28-connor-build-11-ergebnis.md) | Anruftests Build 11 bestanden, Alert-Token nach Neuinstallation fehlt |
 | [2026-11-29-fokus-befund.md](2026-11-29-fokus-befund.md) | Anruf trotz „Nicht stören“: Recherche und nächster Test |
 | [2026-11-29-cody-antwort-push-fokus.md](2026-11-29-cody-antwort-push-fokus.md) | Antwort an Cody: Alert-Token offen, „Nicht stören“ geklärt |
+| [2026-11-29-mac-testflight-verschluesselung.md](2026-11-29-mac-testflight-verschluesselung.md) | TestFlight: Verschlüsselungsangabe in Info.plist, Build-Nummer |
