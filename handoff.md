@@ -16,6 +16,8 @@ Build 12 übernimmt die Korrekturen für zwei Xcode-Cloud-Warnungen. Die traditi
 
 Build 13 enthält die Verschlüsselungsangabe für App Store Connect. TeleKlaus verwendet die iOS-Systemfunktionen für HTTPS und Schlüsselbund. Die App deklariert deshalb `ITSAppUsesNonExemptEncryption = false`. Ob die wiederkehrende Abfrage entfällt, lässt sich beim nächsten TestFlight-Upload prüfen.
 
+Die App zeigt jetzt die Commit-Kennung, sortiert offene Fragen nach oben und beschriftet den Verlauf auf Deutsch. Bei unbestätigter Sprachantwort führt eine lokale Mitteilung zur Frage. Debug und Release sind lokal gebaut. [Übergabe zu den App-Änderungen](handoffs/2026-11-29-alex-app-naechste-schritte-antwort.md)
+
 [Machbarkeit](docs/feasibility.md) · [Testnachweise](docs/test-plan.md)
 
 ## Ziel
