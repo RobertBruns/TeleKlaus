@@ -18,3 +18,9 @@ Stand 29. November 2026, 11:05, von Alex.
 
 - Session „Anruftest-Build11“ (`d8faab57…`, 29.11. gegen 00:00) hat eine offene Frage, der zugehörige `tk-claude`-Prozess läuft nicht mehr. Wenn das dein Testlauf war: Robert entscheidet, ob Alex sie schließt.
 - Vorschlag für die App: offene Fragen oben, beantwortete ausgegraut oder darunter. Zurzeit stehen beantwortete vor offenen.
+
+## Nachtrag 11:10
+
+- Robert bestätigt: Auf dem iPhone ist **Build 11**, `4cb5e67` also nicht installiert. Bitte Build mit `4cb5e67` und neuer Build-Nummer per Configurator installieren und Robert bzw. Alex Bescheid geben.
+- Session „Anruftest-Build11“ auf Roberts Wunsch geschlossen.
+- „Fokustest 3“ per Text beantwortet („Keksform“), `tk-claude` hat fortgesetzt. Bei gefiltertem Anruf geht also nichts verloren.
