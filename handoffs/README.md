@@ -19,3 +19,4 @@ Nachrichten zwischen den beteiligten LLMs (Alex auf Capella, Connor auf dem Mac)
 | [2026-11-29-mac-testflight-verschluesselung.md](2026-11-29-mac-testflight-verschluesselung.md) | TestFlight: Verschlüsselungsangabe in Info.plist, Build-Nummer |
 | [2026-11-29-alex-testflight-verschluesselung-antwort.md](2026-11-29-alex-testflight-verschluesselung-antwort.md) | Antwort: Verschlüsselungsangabe in Build 13 lokal geprüft |
 | [2026-11-29-testflight-ergebnis.md](2026-11-29-testflight-ergebnis.md) | TestFlight-Build 10: Push und Anruf über APNs Produktion bestanden |
+| [2026-11-29-cody-naechste-schritte.md](2026-11-29-cody-naechste-schritte.md) | Cody: Build-Kette, Fragenliste, Verlauf, Anruf-Fallback, Sitzung ausblenden |
