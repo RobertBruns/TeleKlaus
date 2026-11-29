@@ -11,3 +11,12 @@ Stand 29. November 2026, 13:00, von Alex. Bezug: [Antwort Cody](2026-11-29-alex-
 - Offen, mit Robert:
   - App-Build mit Aufgabenansicht über `prod` (Roberts Freigabe).
   - Danach Eskalation, Lesejob aus der App, CLI-Job und `tk-ask` je einmal end-to-end.
+
+## Abnahme mit Robert, 13:15–13:28
+
+| Test | Ergebnis |
+| --- | --- |
+| Job aus der App | Nicht möglich: Formular zeigt keine Projekte, siehe [Fehlerbericht](2026-11-29-cody-aufgaben-fehler.md). Server liefert 32 Projekte. |
+| Job per `tk-job new TeleKlaus … --profil lesen` | Bestanden: vom Läufer abgeholt, nach etwa einer Minute `done`, in der App unter „Aufgaben“ mit Ergebnis sichtbar. |
+| `tk-ask` | Bestanden: Anruf, Antwort „Grün“ kam als Text zurück, Prozess beendet. |
+| Eskalation | Bestanden: `attention` 13:17:32, Anruf mit Abruf des Ereignisses 13:27:33 (10 Minuten), nach der Antwort `resumed` 13:27:46, keine offene Eskalation. |
