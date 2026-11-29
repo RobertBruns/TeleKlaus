@@ -1,0 +1,39 @@
+# TeleKlaus im Alltag
+
+## Wann ruft TeleKlaus an?
+
+- Braucht eine selbstständig laufende Aufgabe eine Entscheidung, schickt TeleKlaus eine Mitteilung und versucht, dich anzurufen.
+- Wartet Claude in einer Sitzung, an der du gerade arbeitest, kommt zuerst nur eine Mitteilung. Nach zehn Minuten kann ein Anruf folgen. Wenn die Sitzung inzwischen weiterarbeitet, entfällt der Anruf.
+- Meldet eine Aufgabe ein Ergebnis oder einen Fehler, kommt eine Mitteilung.
+
+## Eine Aufgabe abgeben
+
+Öffne in TeleKlaus **Aufgaben → Neue Aufgabe**, wähle ein Projekt und beschreibe, was passieren soll. Beispiel: „Schau dir die letzten Änderungen an und sag mir, ob ein Test fehlt.“ Aktiviere **Nur lesen**, wenn Claude das Projekt nur ansehen soll.
+
+Unter **Aufgaben** siehst du den Stand und das Ergebnis. Tippe auf eine Aufgabe für den ganzen Auftragstext. Solange dort **Wartet** steht, kannst du sie abbrechen. Eine Aufgabe, die auf deine Antwort wartet, hält auch die nächste Aufgabe auf.
+
+In einer laufenden Claude-Sitzung kannst du Claude bitten, eine Aufgabe einzureihen, zum Beispiel mit:
+
+```sh
+tk-job new TeleKlaus "Schau nach, ob die letzten Änderungen einen Test brauchen." --profil lesen
+```
+
+## Antworten
+
+Nimm den Anruf an und sprich deine Antwort. TeleKlaus liest sie zurück. Sag „Ja“ oder „Ja, genau“, wenn sie stimmt. Bleibt die Bestätigung aus, kannst du die Frage über die Mitteilung öffnen und als Text beantworten. Du kannst auch direkt in der App unter **Fragen** antworten.
+
+Wenn du einen Anruf ablehnst, bleibt die Frage in der App offen. Bei **Nicht stören** kann das iPhone einen Anruf stummschalten. Ist **Wiederholte Anrufe erlauben** aktiv, kann ein zweiter Anruf kurz danach trotzdem klingeln.
+
+## Morgen-Review
+
+Nach der Einrichtung prüft TeleKlaus werktags ab 7:40 Uhr Änderungen der letzten 24 Stunden in bis zu fünf Projekten. Claude meldet gefundene Probleme und fragt, welche du beheben lassen willst. Ohne Befund meldet Claude die Aufgabe als fertig.
+
+## Andere Assistenten
+
+Andere Helfer und Skripte können dir mit `tk-ask` eine Frage stellen, etwa `tk-ask "Welchen Entwurf soll ich nehmen?"`. [Anleitung für andere Clients](clients.md)
+
+## Wenn nichts klingelt
+
+1. Öffne **Fragen** in TeleKlaus und prüfe, ob eine Frage offen ist. Du kannst dort sofort per Text antworten.
+2. Prüfe in den iPhone-Einstellungen, ob Mitteilungen für TeleKlaus erlaubt sind und ob ein Fokus aktiv ist.
+3. Prüfe in TeleKlaus, ob **Sprachanrufe aktivieren** eingerichtet wurde. Falls nur der normale Push fehlt, öffne TeleKlaus einmal und prüfe die Verbindung.

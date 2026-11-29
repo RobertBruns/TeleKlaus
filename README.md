@@ -2,7 +2,7 @@
 
 Claude Remote soll dir Entscheidungen aus laufenden Claude-Code-Aufgaben aufs iPhone bringen. Der aktuelle Prototyp zeigt den Textweg: Eine verwaltete Claude-Sitzung stellt eine Frage, du antwortest, und genau diese Sitzung wird mit deiner Entscheidung fortgesetzt.
 
-**Einsteigen** · [ELI5 mit Beispiel und Bilderbuchablauf](docs/eli5.md)
+**Einsteigen** · [Bedienungsanleitung für den Alltag](docs/bedienung.md) · [ELI5 mit Beispiel und Bilderbuchablauf](docs/eli5.md)
 
 **Ausprobieren** · [Schritt für Schritt von der lokalen Prüfung zum iPhone](docs/betrieb.md)
 

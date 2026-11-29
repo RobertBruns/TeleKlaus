@@ -9,3 +9,5 @@ Für APNs separate User-Unit mit demselben Arbeitsverzeichnis und EnvironmentFil
 Beim Update beide eigenen Units stoppen, die Datenbank sichern und das alte Release erhalten. Das neue Release mit separater venv vorbereiten, Unit-Pfad wechseln, API starten und Healthcheck abwarten. Danach Worker starten. Bei Rollback beide eigenen Units stoppen, auf das frühere Release zurückschalten und bei inkompatibler Migration die gesicherte Datenbank wiederherstellen. Bei einer Datenbankwiederherstellung gehen zwischenzeitliche neue Einträge verloren. Den Wiederherstellungszeitpunkt vorab klären.
 
 Lokal im Backend-Verzeichnis `python -B -m unittest -v` ausführen. Die Live-Spezifikation steht unter `/openapi.json`.
+
+Der Dispatcher und Push-Worker unterstützen Eskalationen (Migration 007). `REMOTE_ESCALATE_SECONDS` gibt die Wartezeit bis zum Anruf an, Standard 600 Sekunden. Änderungen an der Einstellung beim Dispatcher vornehmen. Jobs und Projektliste folgen in Migration 008. Der Läufer muss seine Projekte einmal anmelden, bevor ein Benutzer Jobs dafür anlegen kann.

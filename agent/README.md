@@ -24,3 +24,12 @@ Kein `tk-claude` für Skripte mit fremden Eingaben (Mails, Screenshots, Webseite
 `tk_notify.py` ist ein Notification-Hook für Claude Code. Er meldet dem Dispatcher, wenn eine Session auf dem Host auf den Operator wartet (`notification_type` `permission_prompt`, also Fragen und Freigaben). Der Dispatcher speichert das als Ereignis `attention` mit kurzem Text und schickt einen Push. Geantwortet wird weiter in der Claude-App. Der Hook schreibt nichts in die Session.
 
 Einrichtung auf Capella: `ln -s "$PWD/agent/tk_notify.py" ~/bin/tk-notify` und in `~/.claude/settings.json` unter `hooks.Notification` einen Eintrag mit `"matcher": "permission_prompt"` und dem Befehl `"$HOME/bin/tk-notify"` (`"async": true`) anlegen. Zugang wie bei `tk-claude`. Fehler landen in `~/.claude-remote/tk-notify.log`, die Session läuft immer weiter. Der Hook kennt nur die Meldung von Claude Code, nicht den Fragetext.
+
+
+## Betrieb für Eskalation und Jobs
+
+Auf Capella den bestehenden async-Notification-Hook für `permission_prompt` um async-Hooks für `UserPromptSubmit` und `PostToolUse` ergänzen. Alle drei rufen `tk-notify` auf. Die beiden neuen Hooks melden eine Fortsetzung nur, wenn zu der Sitzung vorher ein Wartezustand gespeichert wurde.
+
+`tk_job.py` als `~/bin/tk-job` verlinken und `tk-job run` alle fünf Minuten per Cron anstoßen. Der Läufer nimmt eine exklusive Dateisperre, so dass weitere Aufrufe sofort enden. Aufgaben stammen ausschließlich aus vertrauenswürdigen Aufträgen des Betreibers. Nur Repos direkt unter `~/repositories` werden angeboten. `tk_morning_review.sh` werktags um 07:40 Uhr Ortszeit aufrufen. `tk_ask.py` als `~/bin/tk-ask` verlinken.
+
+Wenn der Läufer während einer Aufgabe beendet wird oder seine Claim-Antwort verloren geht, kann der Auftrag als `running` stehen bleiben. Vor einer Wiederholung prüfen, was im Repo und in der Claude-Sitzung passiert ist. Ein laufender Auftrag wird nach einem Absturz nicht automatisch wiederholt.
