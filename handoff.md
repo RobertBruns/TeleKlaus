@@ -46,11 +46,12 @@ Voice und CallKit erst nach erfolgreicher Machbarkeitsprüfung.
 - Kein Docker oder Root vorgesehen.
 
 ## Nächste Schritte
-1. `tk-claude` in ein neues Skript mit eigenen Eingaben übernehmen (nicht die imagePipeline: fremde Inhalte, fragt bewusst nicht).
-2. Anruf als weiterer Benachrichtigungsweg: Telefonie-Anbieter oder CallKit entscheiden.
-3. Agent als Dienst auf Capella betreiben und den Zwei-Job-Versuch über HTTPS wiederholen.
-4. Push-Worker: erledigt im Backend (25. November 2026, noch nicht auf Styx): Grund aus der APNs-Antwort wird protokolliert, tote Tokens (`BadDeviceToken`, `Unregistered`, `DeviceTokenNotForTopic`, 410) löschen das Gerät, andere dauerhafte 4xx nur die Zustellung, abgelaufenes Provider-Token wird erneuert und wiederholt. Geräte speichern ihre APNs-Umgebung (Migration 004, optionales Feld `environment`: `sandbox`/`production` bei `POST /devices/register`; fehlt es, gilt `REMOTE_APNS_SANDBOX`). Die App schickt `environment` mit (Debug-Build `sandbox`, TestFlight/App Store `production`; `1d8083c`, Build 9). Offen: VoIP-Zustellungen, die nach einer Wiederholung älter als ihr Ablauf (120 s) sind, werden noch versucht.
-5. Wiederaufnahme von `tk-claude` nach Absturz während des Wartens.
+Stand 29. November 2026: im Alltag nutzbar. Auf Roberts iPhone läuft Debug-Build 16; TestFlight steht auf Build 13 (Aufgabenformular dort fehlerhaft), für TestFlight `main` → `prod` auf Roberts Wort.
+1. Hängengebliebene Aufgaben: beim Start des Läufers jede noch `running` stehende Aufgabe als „Unterbrochen – bitte prüfen“ markieren, in der App anzeigen und erneut starten lassen (Alex: Server und Agent, App-Anzeige Mac-Seite).
+2. Mitteilungsstatus in der App: auf einen Blick, ob Mitteilungen und Sprachanrufe eingerichtet sind.
+3. Live-Aktivität auch beim Annehmen aus dem Hintergrund, erst wenn es im Alltag stört.
+4. Erste Client-Zugänge (`backend/clients.py add`) nur auf Roberts Wunsch.
+5. Vor einer App-Store-Verteilung: Sprache auf dem Server (Variante A), `TELEKLAUS_PERSONAL_CALLS` aus Release entfernen.
 
 ## M1
 - FastAPI, SQLite, Migrationen.
