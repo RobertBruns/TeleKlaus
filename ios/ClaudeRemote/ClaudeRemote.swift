@@ -537,8 +537,13 @@ private final class VoiceCalls: NSObject, PKPushRegistryDelegate, CXProviderDele
         MainActor.assumeIsolated {
             guard action.callUUID == callID else { action.fail(); return }
             do {
+                #if compiler(>=6.2)
+                let bluetoothOption: AVAudioSession.CategoryOptions = .allowBluetoothHFP
+                #else
+                let bluetoothOption: AVAudioSession.CategoryOptions = .allowBluetooth
+                #endif
                 try AVAudioSession.sharedInstance().setCategory(.playAndRecord, mode: .voiceChat,
-                                                                 options: [.allowBluetooth])
+                                                                 options: bluetoothOption)
                 answered = true
                 action.fulfill()
             } catch {
