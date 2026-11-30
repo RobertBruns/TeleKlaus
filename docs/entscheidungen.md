@@ -17,3 +17,4 @@ Robert hat entschieden, Stand 29. November 2026. Begründungen und Belege stehen
 | 29.11. | Höchstens ein Job gleichzeitig; Jobs ändern Dateien, committen aber nicht | Speicherlimit; Robert prüft Änderungen selbst |
 | 29.11. | Andere Rechner und Cloud-Umgebungen nur mit eigenem, eingeschränktem Client-Zugang (`jobs` oder `ask`); angelegt nur auf Roberts Wunsch | Volles Agent-Passwort bleibt auf Capella |
 | 29.11. | TeleKlaus im Alltag nutzen; nächste Verbesserungen siehe [handoff.md](../handoff.md) | Kernabläufe sind am iPhone getestet |
+| 30.11. | `tk-claude` weist Claude an, die Aufgabe vorauszuplanen und alle absehbaren Fragen in einer Runde zu stellen (bis zu zehn); später nur Unvorhersehbares | Weniger Anrufe; eine Anruf-Pause auf dem Server ist vorerst nicht nötig |
