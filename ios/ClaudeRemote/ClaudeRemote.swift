@@ -289,6 +289,7 @@ private extension View {
 private struct Home: View {
     @ObservedObject var store: Store
     @State private var creatingJob = false
+    @AppStorage("callRecipientName") private var callRecipientName = "Robert"
     private static let buildRevision: String = {
         guard let file = Bundle.main.url(forResource: "BuildRevision", withExtension: "txt"),
               let revision = try? String(contentsOf: file, encoding: .utf8) else { return "" }
@@ -299,6 +300,8 @@ private struct Home: View {
         NavigationStack {
             List {
                 #if DEBUG || TELEKLAUS_PERSONAL_CALLS
+                TextField("Name für die Begrüßung", text: $callRecipientName)
+                    .textContentType(.givenName)
                 Button("Sprachanrufe aktivieren") {
                     Task {
                         do { try await Notifications.calls.enable() }
@@ -971,14 +974,14 @@ private final class VoiceCalls: NSObject, ObservableObject, PKPushRegistryDelega
             try Task.checkCancellation()
             activeCall?.project = context.project
             if let batch = context.batch {
-                try await voice.say("Claude fragt im Projekt \(context.project).")
+                try await voice.greet(project: context.project, questionCount: batch.questions.count)
                 let answers: [AnswerRow]
                 do {
                     answers = try await voice.collect(batch.questions)
                 } catch is GermanVoice.UnconfirmedAnswer {
                     try Task.checkCancellation()
                     let notification = UNMutableNotificationContent()
-                    notification.title = "Antwort nicht bestätigt"
+                    notification.title = "Fragen noch offen"
                     notification.body = "Zum Öffnen der Frage tippen."
                     notification.userInfo = ["event_id": id.uuidString.lowercased()]
                     let request = UNNotificationRequest(identifier: "unconfirmed-\(id.uuidString)",
@@ -996,9 +999,9 @@ private final class VoiceCalls: NSObject, ObservableObject, PKPushRegistryDelega
                     try await voice.say("Der Versand konnte nicht bestätigt werden. Prüfe die Frage in TeleKlaus.")
                     throw error
                 }
-                try await voice.say("Gesendet.")
+                try await voice.say("Danke, ich gebe das an Claude weiter.")
             } else {
-                try await voice.say("Claude wartet im Projekt \(context.project) auf dich. Antworte in der Claude-App.")
+                try await voice.say("Hallo \(GermanVoice.recipientName), Claude wartet im Projekt \(context.project) auf dich. Schau bitte in die Claude-App.")
             }
             finish(id, reason: .remoteEnded)
         } catch {
@@ -1018,7 +1021,11 @@ private final class VoiceCalls: NSObject, ObservableObject, PKPushRegistryDelega
         defer { try? session.setActive(false, options: .notifyOthersOnDeactivation) }
         let demo = GermanVoice()
         do {
-            _ = try await demo.collect([Question(id: "demo", prompt: "Welche Farbe soll der Hintergrund haben?")])
+            try await demo.greet(project: "TeleKlaus", questionCount: 2)
+            _ = try await demo.collect([
+                Question(id: "demo-color", prompt: "Welche Farbe soll der Hintergrund haben?"),
+                Question(id: "demo-size", prompt: "Wie groß soll die Schrift sein?")
+            ])
         } catch is GermanVoice.UnconfirmedAnswer {
             return
         }
@@ -1067,11 +1074,32 @@ private final class GermanVoice {
 
     func stop() { synthesizer.stopSpeaking(at: .immediate) }
 
+    static var recipientName: String {
+        let name = UserDefaults.standard.string(forKey: "callRecipientName")?
+            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return name.isEmpty ? "Robert" : name
+    }
+
+    func greet(project: String, questionCount: Int) async throws {
+        let count = questionCount == 1 ? "eine kurze Frage" : "\(questionCount) kurze Fragen"
+        try await say("Hallo \(Self.recipientName), hier ist Claude aus dem Projekt \(project). Ich habe \(count).")
+    }
+
     func say(_ text: String) async throws {
         try Task.checkCancellation()
-        let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = Self.voice
-        synthesizer.speak(utterance)
+        let cleaned = text.components(separatedBy: CharacterSet(charactersIn: "`*#")).joined()
+        var sentences: [String] = []
+        cleaned.enumerateSubstrings(in: cleaned.startIndex..<cleaned.endIndex, options: .bySentences) {
+            sentence, _, _, _ in
+            if let sentence { sentences.append(sentence) }
+        }
+        for sentence in sentences.isEmpty ? [cleaned] : sentences {
+            let utterance = AVSpeechUtterance(string: sentence)
+            utterance.voice = Self.voice
+            utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.9
+            utterance.postUtteranceDelay = 0.3
+            synthesizer.speak(utterance)
+        }
         defer { stop() }
         repeat {
             try await Task.sleep(for: .milliseconds(50))
@@ -1080,29 +1108,73 @@ private final class GermanVoice {
 
     struct UnconfirmedAnswer: Error {}
 
+    private enum Command { case repeatQuestion, skip }
+
+    private static func command(_ spoken: String) -> Command? {
+        let words = spoken.lowercased().split(whereSeparator: { !$0.isLetter }).joined(separator: " ")
+        switch words {
+        case "wiederhol bitte", "wiederhole bitte", "noch mal", "nochmal": return .repeatQuestion
+        case "überspringen", "weiß ich nicht", "weiss ich nicht": return .skip
+        default: return nil
+        }
+    }
+
     func collect(_ questions: [Question]) async throws -> [AnswerRow] {
         var answers: [AnswerRow] = []
-        for question in questions {
-            for attempt in 0..<2 {
-                try await say(question.prompt)
+        var skipped = false
+        questionLoop: for (index, question) in questions.enumerated() {
+            let transition: String
+            if questions.count == 1 { transition = "" }
+            else if index == 0 { transition = "Erste Frage: " }
+            else if index == questions.count - 1 { transition = "Und zum Schluss: " }
+            else { transition = "Nächste Frage: " }
+            var attempt = 0
+            answerLoop: while attempt < 2 {
+                try await say(transition + question.prompt)
                 let text = try await listen()
-                try await say("Verstanden: \(text). Stimmt das? Sag Ja oder Nein.")
-                var confirmed = Self.confirmation(try await listen())
-                if confirmed == nil {
-                    try await say("Sag bitte Ja oder Nein.")
-                    confirmed = Self.confirmation(try await listen())
+                switch Self.command(text) {
+                case .repeatQuestion: continue answerLoop
+                case .skip:
+                    skipped = true
+                    continue questionLoop
+                case nil: break
+                }
+                let confirmations = [
+                    "Alles klar, also \(text). Passt das?",
+                    "Ich habe \(text) verstanden. Richtig?",
+                    "\(text), stimmt das so?"
+                ]
+                try await say(confirmations.randomElement() ?? confirmations[0])
+                var confirmed: Bool?
+                for clarification in 0..<2 {
+                    if clarification > 0 { try await say("Sag bitte Ja oder Nein.") }
+                    let reply = try await listen()
+                    switch Self.command(reply) {
+                    case .repeatQuestion: continue answerLoop
+                    case .skip:
+                        skipped = true
+                        continue questionLoop
+                    case nil: break
+                    }
+                    confirmed = Self.confirmation(reply)
+                    if confirmed != nil { break }
                 }
                 if confirmed == true {
                     answers.append(AnswerRow(question_id: question.id, text: text))
                     break
                 }
-                if attempt == 0 {
+                attempt += 1
+                if attempt < 2 {
                     try await say("Bitte wiederhole deine Antwort.")
                 } else {
-                    try await say("Antwort nicht bestätigt. Die Frage bleibt in TeleKlaus offen.")
+                    try await say("Ich lasse die Fragen offen, du kannst sie in der App beantworten.")
                     throw UnconfirmedAnswer()
                 }
             }
+        }
+        if skipped {
+            try await say("Ich lasse die Fragen offen, du kannst sie in der App beantworten.")
+            throw UnconfirmedAnswer()
         }
         return answers
     }

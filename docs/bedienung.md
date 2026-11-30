@@ -22,7 +22,7 @@ Auf dem Mac leitet `tk-job` den Auftrag per SSH weiter. `tk-job list` zeigt die 
 
 ## Antworten
 
-Nimm den Anruf an und sprich deine Antwort. TeleKlaus liest sie zurück. Sag „Ja“ oder „Ja, genau“, wenn sie stimmt. Bleibt die Bestätigung aus, kannst du die Frage über die Mitteilung öffnen und als Text beantworten. Du kannst auch direkt in der App unter **Fragen** antworten.
+Den Namen für die Begrüßung kannst du auf der Startseite ändern; Standard ist „Robert“. Nimm den Anruf an und sprich deine Antwort. TeleKlaus liest sie zurück. Sag „Ja“ oder „Ja, genau“, wenn sie stimmt. Bleibt die Bestätigung aus, kannst du die Frage über die Mitteilung öffnen und als Text beantworten. Mit „Wiederhol bitte“ oder „Noch mal“ lässt du die aktuelle Frage erneut vorlesen, auch während der Bestätigung. „Überspringen“ oder „Weiß ich nicht“ geht zur nächsten Frage. Sobald eine Frage übersprungen wird, bleibt der gesamte Fragenblock offen: Auch bereits bestätigte Antworten werden nicht gesendet. Beantworte den Block anschließend in der App unter **Fragen**.
 
 Wenn du einen Anruf ablehnst, bleibt die Frage in der App offen. Bei **Nicht stören** kann das iPhone einen Anruf stummschalten. Ist **Wiederholte Anrufe erlauben** aktiv, kann ein zweiter Anruf kurz danach trotzdem klingeln.
 

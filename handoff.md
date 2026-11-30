@@ -2,6 +2,8 @@
 Stand: 2026-11-30
 
 ## Status
+Build 17: Gesprächsrahmen, einstellbarer Begrüßungsname, Wiederholen/Überspringen und langsameres Vorlesen umgesetzt. Bei übersprungenen Fragen bleibt der ganze Batch offen. Auf Linux **nicht gebaut**; Xcode-Build und iPhone-Test stehen aus. [Rückmeldung](handoffs/2026-11-30-alex-natuerlicher-anruf-antwort.md)
+
 Beide Uberspace-Accounts wurden lesend inventarisiert. Der M0-Resume-Test im freigegebenen Test-Repo hat die Frage-Antwort-Fortsetzung über einen flüchtigen Dispatcher bestätigt.
 
 Ein M1-Textprototyp mit FastAPI/SQLite, verwaltetem Agent-Job, SwiftUI und normalem APNs-Versandcode ist im Workspace vorhanden. Der unsignierte iPhone-Build ist erfolgreich. Der kombinierte Routing-Test mit zwei echten Claude-Sessions und die Wiederanlauf- und Deduplizierungstests wurden bestanden.
