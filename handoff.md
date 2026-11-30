@@ -1,5 +1,5 @@
 # Claude Remote — Handoff
-Stand: 2026-11-24
+Stand: 2026-11-30
 
 ## Status
 Beide Uberspace-Accounts wurden lesend inventarisiert. Der M0-Resume-Test im freigegebenen Test-Repo hat die Frage-Antwort-Fortsetzung über einen flüchtigen Dispatcher bestätigt.
@@ -18,13 +18,13 @@ Build 13 enthält die Verschlüsselungsangabe für App Store Connect. TeleKlaus 
 
 Die App zeigt jetzt die Commit-Kennung, sortiert offene Fragen nach oben und beschriftet den Verlauf auf Deutsch. Bei unbestätigter Sprachantwort führt eine lokale Mitteilung zur Frage. Debug und Release sind lokal gebaut. [Übergabe zu den App-Änderungen](handoffs/2026-11-29-alex-app-naechste-schritte-antwort.md)
 
-Auf `main` sind Eskalation für wartende Sitzungen, die Aufgabenwarteschlange, der Morgen-Review und `tk-ask` lokal geprüft. Live-Rollout und Abnahme stehen aus. [Übergabe zum Alltagsstand](handoffs/2026-11-29-alex-bauauftrag-alltag-antwort.md)
+Auf `main` sind Eskalation für wartende Sitzungen, die Aufgabenwarteschlange, der Morgen-Review und `tk-ask` live; Eskalation, CLI-Job und `tk-ask` am iPhone abgenommen (siehe oben). [Übergabe zum Alltagsstand](handoffs/2026-11-29-alex-bauauftrag-alltag-antwort.md)
 
 Build 15 ergänzt die Gesprächsansicht und eine Live-Aktivität für angenommene Anrufe, sobald TeleKlaus im Vordergrund ist. App und Widget-Erweiterung wurden lokal gebaut. Gesprächsansicht, Live-Aktivität beim Sperren und Auflegen sind am iPhone mit Build 16 bestätigt. Robert bestätigt den erfolgreichen TestFlight-Upload mit `3463bdb`. [Gerätebericht](handoffs/2026-11-29-cody-testanruf-build-16-ergebnis.md) · [Übergabe zur Anrufanzeige](handoffs/2026-11-29-alex-anruf-live-aktivitaet.md)
 
 Mit Build 16 lädt das Aufgabenformular seine Projekte selbst, ist von der Startseite aus erreichbar und stellt Ergebnisse mit Markdown-Formatierung dar. Debug und Release sind lokal gebaut. Debug-Build 16 · `b182e51` ist auf Roberts iPhone installiert. Robert hat das Aufgabenformular geprüft und den TestFlight-Build freigegeben. [Testanruf für Build 16](handoffs/2026-11-29-alex-testanruf-build-16.md) · [Übergabe zum Aufgabenformular](handoffs/2026-11-29-alex-aufgaben-fehler-antwort.md)
 
-Auf `main` sind Client-Zugänge mit getrennten Rechten für Fragen und Aufträge lokal geprüft. Roberts Mac leitet `tk-job` per SSH an Capella weiter. Der Rollout der Client-Zugänge steht aus. [Übergabe zu Client-Tokens und Mac-Jobs](handoffs/2026-11-29-alex-client-tokens-antwort.md)
+Auf `main` sind Client-Zugänge mit getrennten Rechten für Fragen und Aufträge lokal geprüft. Roberts Mac leitet `tk-job` per SSH an Capella weiter. Die Client-Zugänge sind auf Styx ausgerollt (`b182e51`, Datenbank Version 9); Tokens gibt es erst auf Roberts Wunsch. [Übergabe zu Client-Tokens und Mac-Jobs](handoffs/2026-11-29-alex-client-tokens-antwort.md)
 
 [Machbarkeit](docs/feasibility.md) · [Testnachweise](docs/test-plan.md)
 
@@ -46,7 +46,7 @@ Voice und CallKit erst nach erfolgreicher Machbarkeitsprüfung.
 - Kein Docker oder Root vorgesehen.
 
 ## Nächste Schritte
-Stand 29. November 2026: im Alltag nutzbar. Auf Roberts iPhone läuft Debug-Build 16; TestFlight steht auf Build 13 (Aufgabenformular dort fehlerhaft), für TestFlight `main` → `prod` auf Roberts Wort.
+Stand 29. November 2026: im Alltag nutzbar. Auf Roberts iPhone läuft Debug-Build 16; der TestFlight-Upload mit `3463bdb` (Aufgabenformular repariert, Anrufanzeige) war erfolgreich. Weitere TestFlight-Builds: `main` → `prod` auf Roberts Wort.
 1. Hängengebliebene Aufgaben: beim Start des Läufers jede noch `running` stehende Aufgabe als „Unterbrochen – bitte prüfen“ markieren, in der App anzeigen und erneut starten lassen (Alex: Server und Agent, App-Anzeige Mac-Seite).
 2. Mitteilungsstatus in der App: auf einen Blick, ob Mitteilungen und Sprachanrufe eingerichtet sind.
 3. Live-Aktivität auch beim Annehmen aus dem Hintergrund, erst wenn es im Alltag stört.

@@ -1,5 +1,8 @@
-from unittest.mock import patch
+import time
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
+import push
 from push import queue_escalations
 from test_app import AGENT, USER, TestClient, app, db, new_id
 import os
@@ -39,6 +42,65 @@ class DailyTest(unittest.TestCase):
             queue_escalations(connection, 2601)
             queued = [tuple(row) for row in connection.execute("SELECT event,token FROM push_queue ORDER BY rowid")]
             self.assertEqual(queued, [(first, "a" * 64), (second, "a" * 64), (second, "b" * 64)])
+
+    def attention_with_devices(self):
+        session = new_id()
+        self.client.post("agent/sessions/upsert", headers=AGENT, json={"id": session, "project": "Test"})
+        for kind, token in (("alert", "a" * 64), ("voip", "b" * 64)):
+            self.client.post("devices/register", headers=USER, json={"token": token, "kind": kind})
+        with patch("app.time.time", return_value=1000):
+            self.client.post(f"agent/sessions/{session}/events", headers=AGENT, json={"id": new_id(), "kind": "attention"})
+        return session
+
+    def test_close_clears_escalation_and_queued_call(self):
+        for path, headers in (("agent/sessions/{}/close", AGENT), ("sessions/{}/close", USER)):
+            with self.subTest(path=path):
+                session = self.attention_with_devices()
+                with db() as connection:
+                    queue_escalations(connection, 1599)
+                self.assertEqual(self.client.post(path.format(session), headers=headers).json(), {"closed": True})
+                with db() as connection:
+                    queue_escalations(connection, 1600)
+                    tokens = [row[0] for row in connection.execute(
+                        "SELECT q.token FROM push_queue q JOIN events e ON e.id=q.event WHERE e.session=?", (session,))]
+                    self.assertEqual(tokens, ["a" * 64])
+                    connection.execute("DELETE FROM push_queue")
+                session = self.attention_with_devices()
+                with db() as connection:
+                    queue_escalations(connection, 1600)
+                self.client.post(path.format(session), headers=headers)
+                with db() as connection:
+                    self.assertEqual([row[0] for row in connection.execute("SELECT token FROM push_queue")], ["a" * 64])
+                    connection.execute("DELETE FROM push_queue")
+
+    def test_worker_skips_call_resumed_during_the_batch(self):
+        session = self.attention_with_devices()
+        sent = []
+
+        class Stop(Exception):
+            pass
+
+        class APNs:
+            def __init__(inner, **_):
+                pass
+
+            def post(inner, path, headers, json):
+                sent.append(headers["apns-push-type"])
+                # The session resumes after the worker read the batch but before it reaches the call.
+                self.client.post(f"agent/sessions/{session}/events", headers=AGENT,
+                                 json={"id": new_id(), "kind": "resumed"})
+                return type("Response", (), {"status_code": 200, "json": lambda _: {}})()
+
+        key = Path(os.environ["REMOTE_DB"]).with_name("key")
+        key.write_text("key")
+        with patch.dict(os.environ, {"REMOTE_APNS_KEY_FILE": str(key), "REMOTE_APNS_TEAM": "T",
+                                     "REMOTE_APNS_KEY_ID": "K", "REMOTE_APNS_TOPIC": "topic"}), \
+                patch.object(push.httpx, "Client", APNs), patch.object(push.jwt, "encode", return_value="jwt"), \
+                patch.object(push, "time", SimpleNamespace(time=time.time, sleep=Mock(side_effect=Stop))), self.assertRaises(Stop):
+            push.main()
+        self.assertEqual(sent, ["alert"])
+        with db() as connection:
+            self.assertEqual(connection.execute("SELECT COUNT(*) FROM push_queue").fetchone()[0], 0)
 
     def test_jobs_claim_cancel_and_replay(self):
         from concurrent.futures import ThreadPoolExecutor

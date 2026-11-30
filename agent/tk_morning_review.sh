@@ -19,7 +19,10 @@ for project in "$repositories"/*; do
         continue
     fi
     [ -n "$latest" ] || continue
-    "$job_command" new "$name" "$prompt" --profil bearbeiten --source cron || failed=1
+    if ! "$job_command" new "$name" "$prompt" --profil bearbeiten --source cron; then
+        failed=1
+        continue
+    fi
     count=$((count + 1))
     [ "$count" -lt 5 ] || break
 done

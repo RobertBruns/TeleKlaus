@@ -43,3 +43,7 @@ python backend/clients.py remove mein-client
 Ein MCP-Server kann `tk-ask` als Werkzeug `ask_operator` anbieten.
 
 Nur eigene, vertrauenswürdige Aufträge und Fragen einspeisen. Keine fremden Texte als Modellauftrag übergeben und Antworten nie als Shell-Befehle ausführen. [Sicherheitsregel für Agenten](../agent/README.md)
+
+## Fragen fürs Ohr
+
+Fragen werden am Telefon auf Deutsch vorgelesen. Kurz und so formulieren, wie man sie am Telefon stellt: keine Pfade, kein Code, keine Klammern, Abkürzungen oder Markdown, Auswahl aussprechen („Deutsch oder Englisch?“). Mehrere absehbare Fragen in einem `tk-ask`-Aufruf bündeln, statt mehrmals anzurufen.

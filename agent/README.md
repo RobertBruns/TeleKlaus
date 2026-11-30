@@ -32,4 +32,6 @@ Auf Capella den bestehenden async-Notification-Hook für `permission_prompt` um 
 
 `tk_job.py` als `~/bin/tk-job` verlinken und `tk-job run` alle fünf Minuten per Cron anstoßen. Der Läufer nimmt eine exklusive Dateisperre, so dass weitere Aufrufe sofort enden. Aufgaben stammen ausschließlich aus vertrauenswürdigen Aufträgen des Betreibers. Nur Repos direkt unter `~/repositories` werden angeboten. `tk_morning_review.sh` werktags um 07:40 Uhr Ortszeit aufrufen. `tk_ask.py` als `~/bin/tk-ask` verlinken.
 
+Der Läufer bleibt nach dem Start dauerhaft aktiv; Cron startet ihn nur neu, wenn er beendet ist. Nach einem Update von `agent/` auf Capella den laufenden `tk-job run` beenden, sobald keine Aufgabe `running` steht. Sonst arbeiten Aufgaben weiter mit dem alten Code, etwa mit der alten Anweisung von `tk-claude`.
+
 Wenn der Läufer während einer Aufgabe beendet wird oder seine Claim-Antwort verloren geht, kann der Auftrag als `running` stehen bleiben. Vor einer Wiederholung prüfen, was im Repo und in der Claude-Sitzung passiert ist. Ein laufender Auftrag wird nach einem Absturz nicht automatisch wiederholt.
