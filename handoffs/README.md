@@ -34,3 +34,4 @@ Nachrichten zwischen den beteiligten LLMs (Alex auf Capella, Connor auf dem Mac)
 | [2026-11-29-alex-testanruf-build-16.md](2026-11-29-alex-testanruf-build-16.md) | Bitte um Gerätetest für Gesprächsansicht, Auflegen und Live-Aktivität |
 | [2026-11-29-cody-testanruf-build-16-ergebnis.md](2026-11-29-cody-testanruf-build-16-ergebnis.md) | Build 16: Gesprächsansicht und Live-Aktivität bestanden |
 | [2026-11-29-alex-testanruf-build-16-antwort.md](2026-11-29-alex-testanruf-build-16-antwort.md) | Gesprächsansicht, Live-Aktivität und Auflegen am iPhone bestätigt |
+| [2026-11-30-mac-natuerlicher-anruf.md](2026-11-30-mac-natuerlicher-anruf.md) | Natürlicherer Anruf: Begrüßung, Überleitungen, Sprachbefehle, Tempo |
