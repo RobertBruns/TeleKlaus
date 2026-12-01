@@ -12,6 +12,8 @@
 
 Unter **Aufgaben** siehst du den Stand und das Ergebnis. Tippe auf eine Aufgabe für den ganzen Auftragstext. Solange dort **Wartet** steht, kannst du sie abbrechen. Eine Aufgabe, die auf deine Antwort wartet, hält auch die nächste Aufgabe auf.
 
+Bei **Unterbrochen – bitte prüfen** schau zuerst nach, ob die Aufgabe schon Änderungen vorgenommen hat. Über **Erneut starten** und die anschließende Bestätigung legst du eine neue Aufgabe mit demselben Projekt und Auftrag an.
+
 Auf dem Mac oder in einer Claude-Sitzung auf Capella kannst du eine Aufgabe auch mit `tk-job` einreihen:
 
 ```sh

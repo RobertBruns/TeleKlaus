@@ -1,7 +1,9 @@
 # Claude Remote — Handoff
-Stand: 2026-12-01
+Stand: 2026-12-01 · [Aktuelle Übergabe für Robert](handoffs/2026-12-01-robert-stand-build-19.md)
 
 ## Status
+Build 20 zeigt unterbrochene Aufgaben mit einem Warnhinweis und legt nach Bestätigung eine neue Aufgabe mit demselben Projekt, Auftrag und Profil an. [Übergabe zu Build 20](handoffs/2026-12-01-alex-unterbrochene-aufgaben-antwort.md)
+
 Build 17 (`73ce487`): Xcode Cloud meldet Erfolg. Beim Gerätetest blieben der übersprungene und der abgebrochene Batch offen. Zweimaliges Ablehnen ist als teilweise bestanden protokolliert. Der verpasste Anruf erzeugte eine Mitteilung. Die Frage blieb per Text beantwortbar, ein weiterer Anruf wurde nicht beobachtet. [Gerätetest](handoffs/2026-12-01-alex-build-17-geraetetest-ergebnis.md)
 
 Build 19 zeigt **Senden** auch bei geöffneter Tastatur, ergänzt im Mitteilungsstatus die ausgewählte Stimme und setzt versuchsweise 0,5 Sekunden Vorlauf vor die erste Äußerung. Debug und Release sind lokal gebaut. Die drei Änderungen warten auf Prüfung am iPhone. [Übergabe zu Build 19](handoffs/2026-12-01-alex-geraetetest-befunde-antwort.md)
@@ -54,8 +56,8 @@ Voice und CallKit erst nach erfolgreicher Machbarkeitsprüfung.
 - Kein Docker oder Root vorgesehen.
 
 ## Nächste Schritte
-Stand 29. November 2026: im Alltag nutzbar. Auf Roberts iPhone läuft Debug-Build 16; der TestFlight-Upload mit `3463bdb` (Aufgabenformular repariert, Anrufanzeige) war erfolgreich. Weitere TestFlight-Builds: `main` → `prod` auf Roberts Wort.
-1. Hängengebliebene Aufgaben: beim Start des Läufers jede noch `running` stehende Aufgabe als „Unterbrochen – bitte prüfen“ markieren, in der App anzeigen und erneut starten lassen (Alex: Server und Agent, App-Anzeige Mac-Seite).
+Build 20 wartet auf Roberts TestFlight-Freigabe und den Gerätetest. Er enthält die Änderungen aus Build 19.
+1. Am iPhone prüfen, ob eine unterbrochene Aufgabe als Warnung erscheint und nach Bestätigung als neuer Eintrag in der Liste steht. Die [drei Prüfungen aus Build 19](handoffs/2026-12-01-robert-stand-build-19.md) stehen ebenfalls aus.
 2. Live-Aktivität auch beim Annehmen aus dem Hintergrund, erst wenn es im Alltag stört.
 3. Erste Client-Zugänge (`backend/clients.py add`) nur auf Roberts Wunsch.
 4. Vor einer App-Store-Verteilung: Sprache auf dem Server (Variante A), `TELEKLAUS_PERSONAL_CALLS` aus Release entfernen. [Recherche](docs/variante-a.md)

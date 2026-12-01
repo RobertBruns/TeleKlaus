@@ -542,6 +542,13 @@ private struct Job: Decodable, Identifiable {
     let prompt: String
     let state: String
     let summary: String?
+    let profile: String?
+
+    var isInterrupted: Bool { state == "interrupted" }
+
+    func restartRequest() -> NewJob {
+        NewJob(id: UUID(), project: project, prompt: prompt, profile: profile ?? "lesen")
+    }
 
     var formattedSummary: AttributedString? {
         guard let summary, !summary.isEmpty else { return nil }
@@ -556,6 +563,7 @@ private struct Job: Decodable, Identifiable {
         case "running": "Läuft"
         case "done": "Fertig"
         case "failed": "Fehlgeschlagen"
+        case "interrupted": "Unterbrochen – bitte prüfen"
         case "cancelled": "Abgebrochen"
         default: state
         }
@@ -574,6 +582,9 @@ private struct JobsView: View {
     @State private var jobs: [Job] = []
     @State private var creating = false
     @State private var cancelling: UUID?
+    @State private var jobToRestart: Job?
+    @State private var restarting = false
+    @State private var pendingRestarts: [UUID: NewJob] = [:]
     @State private var problem: String?
 
     var body: some View {
@@ -592,11 +603,30 @@ private struct JobsView: View {
                         }
                         .disabled(cancelling != nil)
                     }
+                    if job.isInterrupted {
+                        Button("Erneut starten") { jobToRestart = job }
+                            .disabled(restarting)
+                    }
                 }
                 .navigationTitle(job.project)
+                .confirmationDialog("Aufgabe erneut starten?", isPresented: Binding(
+                    get: { jobToRestart != nil },
+                    set: { if !$0 { jobToRestart = nil } }
+                ), titleVisibility: .visible, presenting: jobToRestart) { selectedJob in
+                    Button("Erneut starten") { Task { await restart(selectedJob) } }
+                } message: { _ in
+                    Text("TeleKlaus legt eine neue Aufgabe mit demselben Projekt und Auftrag an. Prüfe vorher, welche Änderungen die unterbrochene Aufgabe bereits vorgenommen hat.")
+                }
             } label: {
                 VStack(alignment: .leading) {
-                    LabeledContent(job.project, value: job.status)
+                    if job.isInterrupted {
+                        Text(job.project)
+                        Label(job.status, systemImage: "exclamationmark.triangle")
+                            .font(.subheadline)
+                            .foregroundStyle(.orange)
+                    } else {
+                        LabeledContent(job.project, value: job.status)
+                    }
                     Text(job.prompt).lineLimit(2)
                     if let summary = job.formattedSummary {
                         Text(summary).lineLimit(2).foregroundStyle(.secondary)
@@ -635,6 +665,21 @@ private struct JobsView: View {
         } catch {
             problem = error.localizedDescription
             await reload()
+        }
+    }
+
+    private func restart(_ job: Job) async {
+        guard !restarting else { return }
+        restarting = true
+        defer { restarting = false }
+        let request = pendingRestarts[job.id] ?? job.restartRequest()
+        pendingRestarts[job.id] = request
+        do {
+            _ = try await store.request("/jobs", method: "POST", body: JSONEncoder().encode(request))
+            pendingRestarts[job.id] = nil
+            await reload()
+        } catch {
+            problem = error.localizedDescription
         }
     }
 }
