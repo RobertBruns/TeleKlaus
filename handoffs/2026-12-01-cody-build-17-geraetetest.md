@@ -10,17 +10,20 @@ Build 17 ist seit dem 30.11. auf `prod`, aber auf Linux gebaut wurde er nie. Off
 
 ## Auftrag
 
-1. App Store Connect: Ist der Cloud-Build von `73ce487` grün und in TestFlight? Kam die Frage zur Verschlüsselung
-   noch einmal (Build 13 sollte sie abstellen)? Ist der Build rot: Log lesen, auf `main` beheben (Klammer-Check und
-   lokaler Xcode-Build), aber **nicht** auf `prod` pushen, sondern Robert fragen.
+1. App Store Connect: Ist der Cloud-Build von `73ce487` grün und in TestFlight? Ist er rot: Log lesen, auf `main`
+   beheben (Klammer-Check und lokaler Xcode-Build), aber **nicht** auf `prod` pushen, sondern Robert fragen.
+   (Die Verschlüsselungsabfrage ist seit Build 14 erledigt.)
 2. Robert installiert Build 17 über TestFlight. Den Gerätetest 1–6 aus der Antwort zu Build 17 mit ihm durchgehen.
    Alex löst die Fragen per `tk-claude` aus. Die Regeln aus `ZUSAMMENARBEIT.md` gelten: Ablauf vorher ansagen,
    ein Testlauf zur Zeit, vier Minuten Pause zwischen Anrufen.
-3. Ergebnis je Punkt in `handoff.md` unter „Status“.
+3. Zusätzlich **verpasster Anruf** (Abnahmetest 7, M2, bisher ungeprüft): Robert nimmt nicht ab. Erwartet: Die Frage
+   bleibt offen und ist per Text beantwortbar, es gibt eine Mitteilung, und nach der Eskalationsfrist ruft es höchstens
+   einmal erneut an. Was tatsächlich passiert, mit Uhrzeit notieren; Alex liest parallel das Log auf Styx.
+4. Ergebnis je Punkt in `handoff.md` unter „Status“, Abnahmetest 7 in `docs/test-plan.md`.
 
 ## Fertig, wenn
 
-Cloud-Build-Ergebnis steht fest, und die Punkte 1–6 sind je als bestanden, fehlgeschlagen (mit Beobachtung) oder ungeprüft notiert.
+Cloud-Build-Ergebnis steht fest, und die Punkte 1–6 sowie der verpasste Anruf sind je als bestanden, fehlgeschlagen (mit Beobachtung) oder ungeprüft notiert.
 
 ## Antwort
 

@@ -13,7 +13,7 @@ Bis das live ist, kommt der Zustand nur in Tests vor.
 
 - `GET /jobs` liefert für betroffene Aufgaben `"state": "interrupted"`. Sonst ändert sich nichts.
 - Erneut starten = neue Aufgabe per `POST /jobs` mit demselben Projekt und Text. Kein neuer Endpunkt.
-- Bitte schon heute: Unbekannte Zustände zeigt die App als Rohtext an und stürzt nicht ab.
+- Unbekannte Zustände zeigt die App schon heute als Rohtext an (`ClaudeRemote.swift`, `status`, Zeile 450–458); dort kommt der neue Fall dazu.
 
 ## Bauen
 
