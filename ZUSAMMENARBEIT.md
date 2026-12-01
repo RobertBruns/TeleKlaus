@@ -24,6 +24,7 @@ Was im Bereich eines anderen liegt, wird nicht selbst erledigt, sondern per Übe
 - `main` ist der Arbeitszweig. Vor der Arbeit `git pull`, vor dem Push `git pull --rebase`.
 - `prod` startet Xcode Cloud. Nur auf Roberts Ansage `main` nach `prod` (Fast-Forward).
 - Jedes LLM committet unter eigenem Namen (`Alex`, `Connor`, `Cody` mit `@noreply.local`). Fremde Commits nicht umschreiben.
+- Ausnahme: Mistral Vibe committet und zeichnet als **Maria McIntosh** (`maria.mcintosh@example.com`, absichtlich nicht zustellbare Platzhalter-Adresse) per Inline-Override (`git -c user.name="Maria McIntosh" -c user.email="maria.mcintosh@example.com" commit`). Die Git-Konfiguration bleibt dadurch nichtswegen unverändert; niemand sonst signiert als Maria McIntosh.
 
 ## Tests am iPhone
 
