@@ -34,6 +34,15 @@ def outcome(status, why):
     return "drop_event"
 
 
+ALERT_TEXT = {"question": "Claude hat eine Frage", "attention": "Claude wartet auf dich",
+              "complete": "Claude ist fertig", "error": "Claude meldet einen Fehler"}
+
+
+def alert_text(event_kind):
+    """Generic German line per event kind. Never contains project names or question text."""
+    return ALERT_TEXT.get(event_kind, "Neue Aktivität")
+
+
 def environment(stored, default):
     return stored if stored in ENDPOINTS else default
 
@@ -87,7 +96,7 @@ def main():
                 body = {"event_id": event}
             else:
                 headers = {"apns-topic": topic, "apns-push-type": "alert", "apns-collapse-id": event}
-                body = {"aps": {"alert": {"title": "Claude Remote", "body": "Neue Aktivität"}}, "event_id": event}
+                body = {"aps": {"alert": {"title": "Claude Remote", "body": alert_text(event_kind)}}, "event_id": event}
             env = environment(stored, default)
             try:
                 response = clients[env].post(f"/3/device/{device}", headers={"authorization": f"bearer {token}",
