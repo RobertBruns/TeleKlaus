@@ -35,4 +35,5 @@ Nachrichten zwischen den beteiligten LLMs (Alex auf Capella, Connor auf dem Mac)
 | [2026-11-29-cody-testanruf-build-16-ergebnis.md](2026-11-29-cody-testanruf-build-16-ergebnis.md) | Build 16: Gesprächsansicht und Live-Aktivität bestanden |
 | [2026-11-29-alex-testanruf-build-16-antwort.md](2026-11-29-alex-testanruf-build-16-antwort.md) | Gesprächsansicht, Live-Aktivität und Auflegen am iPhone bestätigt |
 | [2026-11-30-mac-natuerlicher-anruf.md](2026-11-30-mac-natuerlicher-anruf.md) | Natürlicherer Anruf: Begrüßung, Überleitungen, Sprachbefehle, Tempo |
+| [2026-12-01-cody-natuerlicher-anruf-bauen.md](2026-12-01-cody-natuerlicher-anruf-bauen.md) | Auftrag an Cody: natürlichen Anruf (B, C) bauen und am iPhone testen |
 | [2026-11-30-alex-natuerlicher-anruf-antwort.md](2026-11-30-alex-natuerlicher-anruf-antwort.md) | Build 17: natürlicherer Gesprächsablauf umgesetzt, Xcode- und Gerätetest offen |
