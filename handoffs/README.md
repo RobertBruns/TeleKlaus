@@ -35,5 +35,9 @@ Nachrichten zwischen den beteiligten LLMs (Alex auf Capella, Connor auf dem Mac)
 | [2026-11-29-cody-testanruf-build-16-ergebnis.md](2026-11-29-cody-testanruf-build-16-ergebnis.md) | Build 16: Gesprächsansicht und Live-Aktivität bestanden |
 | [2026-11-29-alex-testanruf-build-16-antwort.md](2026-11-29-alex-testanruf-build-16-antwort.md) | Gesprächsansicht, Live-Aktivität und Auflegen am iPhone bestätigt |
 | [2026-11-30-mac-natuerlicher-anruf.md](2026-11-30-mac-natuerlicher-anruf.md) | Natürlicherer Anruf: Begrüßung, Überleitungen, Sprachbefehle, Tempo |
-| [2026-12-01-cody-natuerlicher-anruf-bauen.md](2026-12-01-cody-natuerlicher-anruf-bauen.md) | Auftrag an Cody: natürlichen Anruf (B, C) bauen und am iPhone testen |
+| [2026-12-01-cody-build-17-geraetetest.md](2026-12-01-cody-build-17-geraetetest.md) | Cody: Build 17 aus Xcode Cloud prüfen, Gerätetest 1–6 |
+| [2026-12-01-maria-build-17-review.md](2026-12-01-maria-build-17-review.md) | Maria: Code-Review von Build 17 vor dem Gerätetest |
+| [2026-12-01-maria-mitteilungsstatus.md](2026-12-01-maria-mitteilungsstatus.md) | Maria: Mitteilungsstatus in der App |
+| [2026-12-01-cody-unterbrochene-aufgaben.md](2026-12-01-cody-unterbrochene-aufgaben.md) | Cody: unterbrochene Aufgaben anzeigen und neu starten |
+| [2026-12-01-maria-variante-a-recherche.md](2026-12-01-maria-variante-a-recherche.md) | Maria: Recherche Sprache auf dem Server (Variante A) |
 | [2026-11-30-alex-natuerlicher-anruf-antwort.md](2026-11-30-alex-natuerlicher-anruf-antwort.md) | Build 17: natürlicherer Gesprächsablauf umgesetzt, Xcode- und Gerätetest offen |
