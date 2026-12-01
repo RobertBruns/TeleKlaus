@@ -127,3 +127,12 @@ class DailyTest(unittest.TestCase):
         self.assertEqual(self.client.post(f"jobs/{queued['id']}/cancel", headers=USER).json()["state"], "cancelled")
         self.assertEqual(self.client.post("agent/jobs/claim", headers=AGENT).status_code, 204)
         self.assertEqual(self.client.get("jobs", headers=USER).json()[0]["id"], queued["id"])
+
+    def test_start_of_runner_marks_running_jobs_interrupted(self):
+        job = {"id": new_id(), "project": "Test", "prompt": "Prüfe", "profile": "lesen"}
+        self.client.post("jobs", headers=USER, json=job)
+        self.client.post("agent/jobs/claim", headers=AGENT)
+        self.assertEqual(self.client.post("agent/jobs/interrupt", headers=AGENT).json(), {"count": 1})
+        self.assertEqual(self.client.post("agent/jobs/interrupt", headers=AGENT).json(), {"count": 0})
+        stored = self.client.get("jobs", headers=USER).json()[0]
+        self.assertEqual((stored["state"], stored["summary"]), ("interrupted", "Unterbrochen – bitte prüfen"))
