@@ -13,3 +13,6 @@ venv/
 *.p8
 *.sqlite
 *.sqlite-*
+
+# Lokale Build-Ausgaben
+builds/
