@@ -15,6 +15,7 @@ Was im Bereich eines anderen liegt, wird nicht selbst erledigt, sondern per Übe
 ## Übergaben
 
 - Jede Bitte und jede Antwort ist eine Datei in `handoffs/`, Name `JJJJ-MM-TT-an-wen-thema.md`, eingetragen in `handoffs/README.md`.
+- Wer eine Übergabe erstellt, committet sie samt Verzeichniseintrag und pusht sie direkt auf `main`, damit der Empfänger sie abrufen kann.
 - Jede Übergabe wird mit einer eigenen Datei beantwortet: erledigt, nicht erledigt mit Grund, offene Fragen. Ergänzungen als „Nachtrag“ in derselben Datei.
 - Fakten von Vermutungen trennen. Was nicht geprüft ist, heißt „ungeprüft“.
 - Wer einen Punkt abschließt, trägt ihn unter „Status“ in `handoff.md` ein.

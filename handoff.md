@@ -56,8 +56,8 @@ Voice und CallKit erst nach erfolgreicher Machbarkeitsprüfung.
 - Kein Docker oder Root vorgesehen.
 
 ## Nächste Schritte
-Build 20 wartet auf Roberts TestFlight-Freigabe und den Gerätetest. Er enthält die Änderungen aus Build 19.
-1. Am iPhone prüfen, ob eine unterbrochene Aufgabe als Warnung erscheint und nach Bestätigung als neuer Eintrag in der Liste steht. Die [drei Prüfungen aus Build 19](handoffs/2026-12-01-robert-stand-build-19.md) stehen ebenfalls aus.
+Robert meldet TestFlight-Build 18 (`225b631`, lokale Projektnummer 20).
+1. Alex koordiniert den Gerätetest mit Robert. Offen sind Stimmanzeige, Begrüßung, Senden bei geöffneter Tastatur, der neue Mitteilungstext und der Neustart einer unterbrochenen Aufgabe. [Auftrag an Alex](handoffs/2026-12-01-alex-testflight-18-geraetetest.md)
 2. Live-Aktivität auch beim Annehmen aus dem Hintergrund, erst wenn es im Alltag stört.
 3. Erste Client-Zugänge (`backend/clients.py add`) nur auf Roberts Wunsch.
 4. Vor einer App-Store-Verteilung: Sprache auf dem Server (Variante A), `TELEKLAUS_PERSONAL_CALLS` aus Release entfernen. [Recherche](docs/variante-a.md)

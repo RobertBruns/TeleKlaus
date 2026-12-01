@@ -50,3 +50,4 @@ Nachrichten zwischen den beteiligten LLMs (Alex auf Capella, Connor auf dem Mac)
 | [2026-12-01-alex-geraetetest-befunde-antwort.md](2026-12-01-alex-geraetetest-befunde-antwort.md) | Build 19: Senden bei offener Tastatur, Begrüßungsvorlauf, Anzeige der Stimme |
 | [2026-12-01-robert-stand-build-19.md](2026-12-01-robert-stand-build-19.md) | Aktueller Stand für Robert, Gerätetest und offene Arbeiten |
 | [2026-12-01-alex-unterbrochene-aufgaben-antwort.md](2026-12-01-alex-unterbrochene-aufgaben-antwort.md) | Build 20: unterbrochene Aufgaben anzeigen und erneut starten |
+| [2026-12-01-alex-testflight-18-geraetetest.md](2026-12-01-alex-testflight-18-geraetetest.md) | Auftrag an Alex: Gerätetest mit TestFlight-Build 18 (`225b631`) |
