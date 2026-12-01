@@ -129,6 +129,7 @@ class DailyTest(unittest.TestCase):
         self.assertEqual(self.client.get("jobs", headers=USER).json()[0]["id"], queued["id"])
 
     def test_start_of_runner_marks_running_jobs_interrupted(self):
+        self.client.post("agent/projects", headers=AGENT, json={"names": ["Test"]})
         job = {"id": new_id(), "project": "Test", "prompt": "Prüfe", "profile": "lesen"}
         self.client.post("jobs", headers=USER, json=job)
         self.client.post("agent/jobs/claim", headers=AGENT)
