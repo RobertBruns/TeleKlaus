@@ -26,9 +26,13 @@ Den Namen für die Begrüßung kannst du auf der Startseite ändern; Standard is
 
 Wenn du einen Anruf ablehnst, bleibt die Frage in der App offen. Bei **Nicht stören** kann das iPhone einen Anruf stummschalten. Ist **Wiederholte Anrufe erlauben** aktiv, kann ein zweiter Anruf kurz danach trotzdem klingeln.
 
+Im Fragebatch steht **Senden** auch bei geöffneter Tastatur oben in der Leiste. Beim Wischen im Formular lässt sich die Tastatur schließen.
+
 ## Mitteilungsstatus
 
 Unter **Status → Mitteilungsstatus** zeigt TeleKlaus auf einen Blick, ob Fragen und Anrufe dieses iPhone erreichen: ob Mitteilungen erlaubt sind, wann sich das iPhone zuletzt beim Dispatcher angemeldet hat (normaler Push), wann das VoIP-Token für Anrufe angemeldet wurde, ob Mikrofon und Spracherkennung erlaubt sind und ob der Build die Sandbox (Entwicklung) oder Produktion nutzt. Bei einem Warndreieck steht darunter in einem Satz, was zu tun ist. Fehlt eine Berechtigung, öffnet ein Knopf die iOS-Einstellungen für TeleKlaus.
+
+Bei aktivierten persönlichen Sprachfunktionen zeigt **Stimme** den Namen und die Qualität der von TeleKlaus ausgewählten deutschen Systemstimme. Zusätzliche Stimmen lassen sich in den iOS-Einstellungen unter **Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch** laden.
 
 ## Morgen-Review
 

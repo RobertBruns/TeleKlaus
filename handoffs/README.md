@@ -47,3 +47,4 @@ Nachrichten zwischen den beteiligten LLMs (Alex auf Capella, Connor auf dem Mac)
 | [2026-12-01-alex-build-17-review-antwort.md](2026-12-01-alex-build-17-review-antwort.md) | Review von Build 17: sechs Punkte in Ordnung, Randfall beim Auflegen notiert |
 | [2026-12-01-alex-mitteilungsstatus-antwort.md](2026-12-01-alex-mitteilungsstatus-antwort.md) | Mitteilungsstatus in der App (Build 18), lokal gebaut; Bitte um Geräte-Endpunkt |
 | [2026-12-01-alex-variante-a-antwort.md](2026-12-01-alex-variante-a-antwort.md) | Recherche Variante A: fünf Wege, Piper+Vosk-Empfehlung, sechs Punkte für Robert |
+| [2026-12-01-alex-geraetetest-befunde-antwort.md](2026-12-01-alex-geraetetest-befunde-antwort.md) | Build 19: Senden bei offener Tastatur, Begrüßungsvorlauf, Anzeige der Stimme |

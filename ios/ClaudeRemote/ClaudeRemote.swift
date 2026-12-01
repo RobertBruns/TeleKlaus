@@ -360,6 +360,7 @@ private struct MitteilungsstatusView: View {
                 statusRow("Mikrofon und Spracherkennung",
                           ok: status.microphoneAllowed && status.speechAllowed, detail: nil,
                           warning: "Erlaube Mikrofon und Spracherkennung für TeleKlaus in den iOS-Einstellungen.")
+                LabeledContent("Stimme", value: GermanVoice.voiceDescription)
                 #endif
                 LabeledContent("Umgebung", value: Mitteilungsstatus.environmentLabel)
             } footer: {
@@ -731,6 +732,17 @@ private struct AnswerSheet: View {
         _answers = State(initialValue: batch.questions.map { AnswerRow(question_id: $0.id) })
     }
 
+    private var sendDisabled: Bool {
+        sending || answers.contains {
+            $0.action == "answer" && $0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+    }
+
+    private func sendButton(_ title: String) -> some View {
+        Button(title) { Task { await submit() } }
+            .disabled(sendDisabled)
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -754,17 +766,27 @@ private struct AnswerSheet: View {
                     .disabled(submission != nil)
                 }
                 if batch.state == "open" {
-                    Button("Entscheidung senden") { Task { await submit() } }
-                        .disabled(sending || answers.contains { $0.action == "answer" && $0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty })
+                    sendButton("Entscheidung senden")
                 }
                 if let error { Text(error).foregroundStyle(.red) }
             }
+            .scrollDismissesKeyboard(.interactively)
             .navigationTitle("Fragebatch")
-            .toolbar { Button("Schließen") { dismiss() } }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Schließen") { dismiss() }
+                }
+                if batch.state == "open" {
+                    ToolbarItem(placement: .confirmationAction) {
+                        sendButton("Senden")
+                    }
+                }
+            }
         }
     }
 
     private func submit() async {
+        guard !sendDisabled else { return }
         sending = true
         defer { sending = false }
         let envelope = submission ?? Submission(id: UUID(), answers: answers)
@@ -1139,6 +1161,8 @@ private final class VoiceCalls: NSObject, ObservableObject, PKPushRegistryDelega
 @MainActor
 private final class GermanVoice {
     private let synthesizer = AVSpeechSynthesizer()
+    private let selectedVoice = GermanVoice.voice
+    private var hasSpoken = false
     private struct Recognition {
         var text = ""
         var lastChange = ContinuousClock.now
@@ -1174,6 +1198,11 @@ private final class GermanVoice {
         }
     }
 
+    static var voiceDescription: String {
+        guard let voice else { return "Automatische Systemstimme" }
+        return "\(voice.name) (\(label(voice.quality)))"
+    }
+
     func stop() { synthesizer.stopSpeaking(at: .immediate) }
 
     static var recipientName: String {
@@ -1197,9 +1226,13 @@ private final class GermanVoice {
         }
         for sentence in sentences.isEmpty ? [cleaned] : sentences {
             let utterance = AVSpeechUtterance(string: sentence)
-            utterance.voice = Self.voice
+            utterance.voice = selectedVoice
             utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.9
             utterance.postUtteranceDelay = 0.3
+            if !hasSpoken {
+                utterance.preUtteranceDelay = 0.5
+                hasSpoken = true
+            }
             synthesizer.speak(utterance)
         }
         defer { stop() }

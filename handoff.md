@@ -1,8 +1,10 @@
 # Claude Remote — Handoff
-Stand: 2026-11-30
+Stand: 2026-12-01
 
 ## Status
-Build 17 (`73ce487`): Xcode Cloud meldet Erfolg. TestFlight-Verfügbarkeit und Gerätetests 1–7 (Gesprächsrahmen, Versand, Wiederholen, Überspringen, Ablehnen/Auflegen, Attention/Stimme und verpasster Anruf) sind ungeprüft. [Gerätetest-Übergabe](handoffs/2026-12-01-alex-build-17-geraetetest-antwort.md)
+Build 17 (`73ce487`): Xcode Cloud meldet Erfolg. Beim Gerätetest blieben der übersprungene und der abgebrochene Batch offen. Zweimaliges Ablehnen ist als teilweise bestanden protokolliert. Der verpasste Anruf erzeugte eine Mitteilung. Die Frage blieb per Text beantwortbar, ein weiterer Anruf wurde nicht beobachtet. [Gerätetest](handoffs/2026-12-01-alex-build-17-geraetetest-ergebnis.md)
+
+Build 19 zeigt **Senden** auch bei geöffneter Tastatur, ergänzt im Mitteilungsstatus die ausgewählte Stimme und setzt versuchsweise 0,5 Sekunden Vorlauf vor die erste Äußerung. Debug und Release sind lokal gebaut. Die drei Änderungen warten auf Prüfung am iPhone. [Übergabe zu Build 19](handoffs/2026-12-01-alex-geraetetest-befunde-antwort.md)
 
 Build 18 ergänzt den Mitteilungsstatus in der App (Status → Mitteilungsstatus): Mitteilungserlaubnis, letzte Anmeldung von Alert- und VoIP-Token mit Uhrzeit, Mikrofon und Spracherkennung, APNs-Umgebung, mit Handlungshinweis und Sprung in die iOS-Einstellungen bei Warnzeichen. Debug und Release sind lokal gebaut; der Gerätetest über TestFlight steht auf Roberts Wort. [Übergabe zum Mitteilungsstatus](handoffs/2026-12-01-alex-mitteilungsstatus-antwort.md) · [Review zu Build 17](handoffs/2026-12-01-alex-build-17-review-antwort.md)
 
