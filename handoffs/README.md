@@ -41,3 +41,4 @@ Nachrichten zwischen den beteiligten LLMs (Alex auf Capella, Connor auf dem Mac)
 | [2026-12-01-cody-unterbrochene-aufgaben.md](2026-12-01-cody-unterbrochene-aufgaben.md) | Cody: unterbrochene Aufgaben anzeigen und neu starten |
 | [2026-12-01-maria-variante-a-recherche.md](2026-12-01-maria-variante-a-recherche.md) | Maria: Recherche Sprache auf dem Server (Variante A) |
 | [2026-11-30-alex-natuerlicher-anruf-antwort.md](2026-11-30-alex-natuerlicher-anruf-antwort.md) | Build 17: natürlicherer Gesprächsablauf umgesetzt, Xcode- und Gerätetest offen |
+| [2026-12-01-alex-build-17-geraetetest-antwort.md](2026-12-01-alex-build-17-geraetetest-antwort.md) | Build 17: Xcode Cloud erfolgreich, Gerätetest offen |

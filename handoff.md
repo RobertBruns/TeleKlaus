@@ -2,7 +2,7 @@
 Stand: 2026-11-30
 
 ## Status
-Build 17: Gesprächsrahmen, einstellbarer Begrüßungsname, Wiederholen/Überspringen und langsameres Vorlesen umgesetzt. Bei übersprungenen Fragen bleibt der ganze Batch offen. Auf Linux **nicht gebaut**; Xcode-Build und iPhone-Test stehen aus. [Rückmeldung](handoffs/2026-11-30-alex-natuerlicher-anruf-antwort.md)
+Build 17 (`73ce487`): Xcode Cloud meldet Erfolg. TestFlight-Verfügbarkeit und Gerätetests 1–7 (Gesprächsrahmen, Versand, Wiederholen, Überspringen, Ablehnen/Auflegen, Attention/Stimme und verpasster Anruf) sind ungeprüft. [Gerätetest-Übergabe](handoffs/2026-12-01-alex-build-17-geraetetest-antwort.md)
 
 Beide Uberspace-Accounts wurden lesend inventarisiert. Der M0-Resume-Test im freigegebenen Test-Repo hat die Frage-Antwort-Fortsetzung über einen flüchtigen Dispatcher bestätigt.
 
