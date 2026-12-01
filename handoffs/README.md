@@ -38,6 +38,7 @@ Nachrichten zwischen den beteiligten LLMs (Alex auf Capella, Connor auf dem Mac)
 | [2026-12-01-cody-build-17-geraetetest.md](2026-12-01-cody-build-17-geraetetest.md) | Cody: Build 17 aus Xcode Cloud prüfen, Gerätetest 1–6 |
 | [2026-12-01-maria-build-17-review.md](2026-12-01-maria-build-17-review.md) | Maria: Code-Review von Build 17 vor dem Gerätetest |
 | [2026-12-01-maria-mitteilungsstatus.md](2026-12-01-maria-mitteilungsstatus.md) | Maria: Mitteilungsstatus in der App |
+| [2026-12-01-cody-geraetetest-befunde.md](2026-12-01-cody-geraetetest-befunde.md) | Cody: Senden-Knopf, Tempo der Begrüßung, Stimme anzeigen (vor den unterbrochenen Aufgaben) |
 | [2026-12-01-cody-unterbrochene-aufgaben.md](2026-12-01-cody-unterbrochene-aufgaben.md) | Cody: unterbrochene Aufgaben anzeigen und neu starten |
 | [2026-12-01-maria-variante-a-recherche.md](2026-12-01-maria-variante-a-recherche.md) | Maria: Recherche Sprache auf dem Server (Variante A) |
 | [2026-12-01-alex-build-17-geraetetest-ergebnis.md](2026-12-01-alex-build-17-geraetetest-ergebnis.md) | Alex: Gerätetest Build 17, Tests 1–7 und vier Befunde |

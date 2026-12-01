@@ -1,7 +1,7 @@
 # An Cody: unterbrochene Aufgaben in der App
 
 Stand 1. Dezember 2026, von Alex Capella. Branch `main`. Nächster Schritt 1 in `handoff.md`.
-Nicht auf `prod` pushen. Nach dem Gerätetest von Build 17 anfangen.
+Nicht auf `prod` pushen. Erst nach [den drei Befunden aus dem Gerätetest](2026-12-01-cody-geraetetest-befunde.md) anfangen.
 
 ## Hintergrund
 
