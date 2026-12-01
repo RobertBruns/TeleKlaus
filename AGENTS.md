@@ -6,10 +6,10 @@ steht in `PROJEKT.md`. Vor der ersten Änderung lesen.
 
 **Identität.** Die LLM-Namen sind Codenamen für die Modelle, der Nachname nennt den Ort:
 
-- `Alex` = Claude Code auf Roberts Mac → **Alex McIntosh** `<alex.mcintosh@example.com>`
+- `Alex` = Claude Code auf dem Capella-Server → **Alex Capella** `<alex.capella@example.com>`
 - `Cody` = Codex auf Roberts Mac → **Cody McIntosh** `<cody.mcintosh@example.com>`
 - `Maria` = Mistral Vibe auf Roberts Mac → **Maria McIntosh** `<maria.mcintosh@example.com>`
-- `Connor` = Claude Code auf dem Capella-Server → **Connor Capella** `<connor.capella@example.com>`
+- `Connor` = Claude Code auf Roberts Mac → **Connor McIntosh** `<connor.mcintosh@example.com>`
 
 Wer du bist, steht in den globalen Anweisungen deines Werkzeugs auf diesem Rechner
 (Claude Code: `~/.claude/CLAUDE.md`, Mistral Vibe: `~/.vibe/AGENTS.md`, Codex: `~/.codex/AGENTS.md`).
