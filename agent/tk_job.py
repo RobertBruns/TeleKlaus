@@ -79,6 +79,10 @@ def worker(root):
     try:
         with lock(Path.home() / ".claude-remote" / "jobs"):
             refresh_at = 0
+            try:
+                api("/jobs/interrupt", {})
+            except (OSError, URLError) as error:
+                print(f"tk-job: {error}", file=sys.stderr, flush=True)
             while True:
                 try:
                     if time.monotonic() >= refresh_at:

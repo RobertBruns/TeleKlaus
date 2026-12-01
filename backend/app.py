@@ -517,6 +517,17 @@ def claim_job():
         return owned_job(connection, row["id"])
 
 
+@app.post(prefix + "/agent/jobs/interrupt", dependencies=[Agent])
+def interrupt_jobs():
+    """The runner calls this on start: a job still `running` then belongs to a runner that died."""
+    with db() as connection:
+        cursor = connection.execute(
+            "UPDATE jobs SET state='interrupted',summary=?,updated=unixepoch() WHERE tenant=? AND host=? AND state='running'",
+            ("Unterbrochen – bitte prüfen", tenant, host),
+        )
+        return {"count": cursor.rowcount}
+
+
 @app.post(prefix + "/agent/jobs/{identifier}/state", dependencies=[Agent])
 def update_job(identifier: UUID, data: JobStateInput):
     with db() as connection:

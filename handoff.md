@@ -6,6 +6,8 @@ Build 17 (`73ce487`): Xcode Cloud meldet Erfolg. Beim Gerätetest blieben der ü
 
 Build 19 zeigt **Senden** auch bei geöffneter Tastatur, ergänzt im Mitteilungsstatus die ausgewählte Stimme und setzt versuchsweise 0,5 Sekunden Vorlauf vor die erste Äußerung. Debug und Release sind lokal gebaut. Die drei Änderungen warten auf Prüfung am iPhone. [Übergabe zu Build 19](handoffs/2026-12-01-alex-geraetetest-befunde-antwort.md)
 
+Am 1. Dezember 2026 ausgerollt auf Styx (`41a3280`, Datenbank Version 10, Sicherung `dispatcher.sqlite.bak-b182e51-vor-010`): Mitteilungstext je Ereignisart („Claude hat eine Frage“ usw.) und Jobzustand `interrupted` (der Läufer markiert beim Start jede noch laufende Aufgabe als „Unterbrochen – bitte prüfen“; Läufer auf Capella neu gestartet, Aufruf bestätigt). [App-Auftrag zu unterbrochenen Aufgaben](handoffs/2026-12-01-cody-unterbrochene-aufgaben.md)
+
 Build 18 ergänzt den Mitteilungsstatus in der App (Status → Mitteilungsstatus): Mitteilungserlaubnis, letzte Anmeldung von Alert- und VoIP-Token mit Uhrzeit, Mikrofon und Spracherkennung, APNs-Umgebung, mit Handlungshinweis und Sprung in die iOS-Einstellungen bei Warnzeichen. Debug und Release sind lokal gebaut; der Gerätetest über TestFlight steht auf Roberts Wort. [Übergabe zum Mitteilungsstatus](handoffs/2026-12-01-alex-mitteilungsstatus-antwort.md) · [Review zu Build 17](handoffs/2026-12-01-alex-build-17-review-antwort.md)
 
 Beide Uberspace-Accounts wurden lesend inventarisiert. Der M0-Resume-Test im freigegebenen Test-Repo hat die Frage-Antwort-Fortsetzung über einen flüchtigen Dispatcher bestätigt.

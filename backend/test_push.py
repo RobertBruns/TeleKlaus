@@ -6,7 +6,7 @@ import unittest
 from fastapi.testclient import TestClient
 
 from app import app, db
-from push import environment, outcome
+from push import alert_text, environment, outcome
 
 USER = {"Authorization": "Bearer " + "u" * 32}
 
@@ -26,6 +26,13 @@ class OutcomeTest(unittest.TestCase):
     def test_environment_falls_back_to_server_default(self):
         self.assertEqual(environment("production", "sandbox"), "production")
         self.assertEqual(environment(None, "sandbox"), "sandbox")
+
+
+class AlertTextTest(unittest.TestCase):
+    def test_text_depends_on_event_kind_only(self):
+        self.assertEqual(alert_text("question"), "Claude hat eine Frage")
+        self.assertEqual(alert_text("attention"), "Claude wartet auf dich")
+        self.assertEqual(alert_text("progress"), "Neue Aktivität")
 
 
 class RegisterEnvironmentTest(unittest.TestCase):
