@@ -3,14 +3,16 @@
 
 ## Identität — maschinenweit geregelt, hier nur Abweichungen
 
-Die LLM-Namen sind Codenamen für die Modelle: `Alex` = Claude Code, `Cody` = Codex,
-`Maria` = Mistral Vibe. Läuft ein Modell auf Roberts Mac, trägt es den Nachnamen
-**McIntosh**. Wer wie committet und signiert, steht in den maschinenweiten Dateien
-und gilt von allein:
+Die LLM-Namen sind Codenamen für die Modelle, der Nachname nennt den Ort: `Alex` =
+Claude Code auf Roberts Mac → **Alex McIntosh**, `Cody` = Codex auf Roberts Mac →
+**Cody McIntosh**, `Maria` = Mistral Vibe auf Roberts Mac → **Maria McIntosh**,
+`Connor` = Claude Code auf dem Capella-Server → **Connor Capella**. Wer wie committet
+und signiert, steht in den maschinenweiten Dateien und gilt von allein:
 
-- Claude Code: `~/.claude/CLAUDE.md` — **Alex McIntosh** `<alex.mcintosh@example.com>`
-- Codex: `~/.codex/AGENTS.md` — **Cody McIntosh** `<cody.mcintosh@example.com>`
-- Mistral Vibe: `~/.vibe/AGENTS.md` — **Maria McIntosh** `<maria.mcintosh@example.com>`
+- Claude Code (Mac): `~/.claude/CLAUDE.md` — **Alex McIntosh** `<alex.mcintosh@example.com>`
+- Codex (Mac): `~/.codex/AGENTS.md` — **Cody McIntosh** `<cody.mcintosh@example.com>`
+- Mistral Vibe (Mac): `~/.vibe/AGENTS.md` — **Maria McIntosh** `<maria.mcintosh@example.com>`
+- Claude Code (Capella): Anweisungsdatei liegt auf Capella — **Connor Capella** `<connor.capella@example.com>`
 
 Dieses Repo fügt nur Abweichendes hinzu:
 
