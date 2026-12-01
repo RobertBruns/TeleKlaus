@@ -26,6 +26,10 @@ Den Namen für die Begrüßung kannst du auf der Startseite ändern; Standard is
 
 Wenn du einen Anruf ablehnst, bleibt die Frage in der App offen. Bei **Nicht stören** kann das iPhone einen Anruf stummschalten. Ist **Wiederholte Anrufe erlauben** aktiv, kann ein zweiter Anruf kurz danach trotzdem klingeln.
 
+## Mitteilungsstatus
+
+Unter **Status → Mitteilungsstatus** zeigt TeleKlaus auf einen Blick, ob Fragen und Anrufe dieses iPhone erreichen: ob Mitteilungen erlaubt sind, wann sich das iPhone zuletzt beim Dispatcher angemeldet hat (normaler Push), wann das VoIP-Token für Anrufe angemeldet wurde, ob Mikrofon und Spracherkennung erlaubt sind und ob der Build die Sandbox (Entwicklung) oder Produktion nutzt. Bei einem Warndreieck steht darunter in einem Satz, was zu tun ist. Fehlt eine Berechtigung, öffnet ein Knopf die iOS-Einstellungen für TeleKlaus.
+
 ## Morgen-Review
 
 Nach der Einrichtung prüft TeleKlaus werktags ab 7:40 Uhr Änderungen der letzten 24 Stunden in bis zu fünf Projekten. Claude meldet gefundene Probleme und fragt, welche du beheben lassen willst. Ohne Befund meldet Claude die Aufgabe als fertig.
@@ -37,5 +41,6 @@ Andere Helfer und Skripte können dir mit `tk-ask` eine Frage stellen, etwa `tk-
 ## Wenn nichts klingelt
 
 1. Öffne **Fragen** in TeleKlaus und prüfe, ob eine Frage offen ist. Du kannst dort sofort per Text antworten.
-2. Prüfe in den iPhone-Einstellungen, ob Mitteilungen für TeleKlaus erlaubt sind und ob ein Fokus aktiv ist.
-3. Prüfe in TeleKlaus, ob **Sprachanrufe aktivieren** eingerichtet wurde. Falls nur der normale Push fehlt, öffne TeleKlaus einmal und prüfe die Verbindung.
+2. Öffne **Status → Mitteilungsstatus** und folge den Hinweisen hinter den Warndreiecken.
+3. Prüfe in den iPhone-Einstellungen, ob ein Fokus aktiv ist, der TeleKlaus stummschaltet.
+4. Prüfe in TeleKlaus, ob **Sprachanrufe aktivieren** eingerichtet wurde. Falls nur der normale Push fehlt, öffne TeleKlaus einmal und prüfe die Verbindung.

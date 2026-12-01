@@ -202,6 +202,7 @@ private final class Store: ObservableObject {
         do {
             _ = try await request("/devices/register", method: "POST",
                                   body: JSONEncoder().encode(["token": value, "environment": apnsEnvironment]))
+            UserDefaults.standard.set(Date(), forKey: "alertTokenRegisteredAt")
         } catch { problem = error.localizedDescription }
     }
 }
@@ -286,6 +287,103 @@ private extension View {
     }
 }
 
+@MainActor
+private final class Mitteilungsstatus: ObservableObject {
+    @Published var notificationsAllowed: Bool?
+    @Published var alertRegisteredAt: Date?
+    @Published var voipRegisteredAt: Date?
+    @Published var microphoneAllowed = false
+    @Published var speechAllowed = false
+
+    static var environmentLabel: String {
+        apnsEnvironment == "sandbox" ? "Sandbox (Entwicklung)" : "Produktion"
+    }
+
+    func refresh() async {
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
+        notificationsAllowed = switch settings.authorizationStatus {
+        case .authorized, .provisional, .ephemeral: true
+        default: false
+        }
+        alertRegisteredAt = UserDefaults.standard.object(forKey: "alertTokenRegisteredAt") as? Date
+        voipRegisteredAt = UserDefaults.standard.object(forKey: "voipTokenRegisteredAt") as? Date
+        microphoneAllowed = AVAudioApplication.shared.recordPermission == .granted
+        speechAllowed = SFSpeechRecognizer.authorizationStatus() == .authorized
+    }
+}
+
+private struct MitteilungsstatusView: View {
+    @StateObject private var status = Mitteilungsstatus()
+    @Environment(\.scenePhase) private var scenePhase
+
+    private func statusRow(_ title: String, ok: Bool, detail: String?, warning: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Label(title, systemImage: ok ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                .foregroundStyle(ok ? AnyShapeStyle(.green) : AnyShapeStyle(.orange))
+            if let detail {
+                Text(detail).font(.footnote).foregroundStyle(.secondary)
+            }
+            if !ok {
+                Text(warning).font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var permissionsMissing: Bool {
+        status.notificationsAllowed == false || (status.notificationsAllowed != nil && !status.microphoneAllowed)
+            || (status.notificationsAllowed != nil && !status.speechAllowed)
+    }
+
+    var body: some View {
+        List {
+            Section {
+                statusRow("Mitteilungen erlaubt", ok: status.notificationsAllowed == true,
+                          detail: nil,
+                          warning: "Erlaube Mitteilungen für TeleKlaus in den iOS-Einstellungen.")
+                if let at = status.alertRegisteredAt {
+                    statusRow("Anmeldung beim Dispatcher", ok: true,
+                              detail: "Zuletzt angemeldet: \(at.formatted(date: .abbreviated, time: .shortened))",
+                              warning: "")
+                } else {
+                    statusRow("Anmeldung beim Dispatcher", ok: false, detail: nil,
+                              warning: "Verbinde TeleKlaus neu, dann meldet sich das iPhone von selbst an.")
+                }
+                #if DEBUG || TELEKLAUS_PERSONAL_CALLS
+                if let at = status.voipRegisteredAt {
+                    statusRow("Anrufe (VoIP-Token)", ok: true,
+                              detail: "Zuletzt angemeldet: \(at.formatted(date: .abbreviated, time: .shortened))",
+                              warning: "")
+                } else {
+                    statusRow("Anrufe (VoIP-Token)", ok: false, detail: nil,
+                              warning: "Tippe auf der Startseite auf „Sprachanrufe aktivieren“.")
+                }
+                statusRow("Mikrofon und Spracherkennung",
+                          ok: status.microphoneAllowed && status.speechAllowed, detail: nil,
+                          warning: "Erlaube Mikrofon und Spracherkennung für TeleKlaus in den iOS-Einstellungen.")
+                #endif
+                LabeledContent("Umgebung", value: Mitteilungsstatus.environmentLabel)
+            } footer: {
+                Text("Zeigt, ob Fragen und Anrufe dieses iPhone erreichen.")
+            }
+            if permissionsMissing {
+                Section {
+                    Button("iOS-Einstellungen öffnen") {
+                        if let url = URL(string: UIApplication.openSettingsURLString) {
+                            UIApplication.shared.open(url)
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle("Mitteilungsstatus")
+        .task { await status.refresh() }
+        .refreshable { await status.refresh() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await status.refresh() } }
+        }
+    }
+}
+
 private struct Home: View {
     @ObservedObject var store: Store
     @State private var creatingJob = false
@@ -316,6 +414,9 @@ private struct Home: View {
                 }
                 #endif
                 if store.connected {
+                    Section("Status") {
+                        NavigationLink("Mitteilungsstatus") { MitteilungsstatusView() }
+                    }
                     Section("Aufgaben") {
                         Button("Neue Aufgabe", systemImage: "plus") { creatingJob = true }
                         NavigationLink("Aufgaben anzeigen") { JobsView(store: store) }
@@ -821,6 +922,7 @@ private final class VoiceCalls: NSObject, ObservableObject, PKPushRegistryDelega
         do {
             _ = try await connection.request("/devices/register", method: "POST",
                 body: JSONEncoder().encode(["token": token, "kind": "voip", "environment": apnsEnvironment]))
+            UserDefaults.standard.set(Date(), forKey: "voipTokenRegisteredAt")
         } catch {
             Notifications.store.problem = error.localizedDescription
         }

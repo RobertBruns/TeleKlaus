@@ -4,6 +4,8 @@ Stand: 2026-11-30
 ## Status
 Build 17 (`73ce487`): Xcode Cloud meldet Erfolg. TestFlight-Verfügbarkeit und Gerätetests 1–7 (Gesprächsrahmen, Versand, Wiederholen, Überspringen, Ablehnen/Auflegen, Attention/Stimme und verpasster Anruf) sind ungeprüft. [Gerätetest-Übergabe](handoffs/2026-12-01-alex-build-17-geraetetest-antwort.md)
 
+Build 18 ergänzt den Mitteilungsstatus in der App (Status → Mitteilungsstatus): Mitteilungserlaubnis, letzte Anmeldung von Alert- und VoIP-Token mit Uhrzeit, Mikrofon und Spracherkennung, APNs-Umgebung, mit Handlungshinweis und Sprung in die iOS-Einstellungen bei Warnzeichen. Debug und Release sind lokal gebaut; der Gerätetest über TestFlight steht auf Roberts Wort. [Übergabe zum Mitteilungsstatus](handoffs/2026-12-01-alex-mitteilungsstatus-antwort.md) · [Review zu Build 17](handoffs/2026-12-01-alex-build-17-review-antwort.md)
+
 Beide Uberspace-Accounts wurden lesend inventarisiert. Der M0-Resume-Test im freigegebenen Test-Repo hat die Frage-Antwort-Fortsetzung über einen flüchtigen Dispatcher bestätigt.
 
 Ein M1-Textprototyp mit FastAPI/SQLite, verwaltetem Agent-Job, SwiftUI und normalem APNs-Versandcode ist im Workspace vorhanden. Der unsignierte iPhone-Build ist erfolgreich. Der kombinierte Routing-Test mit zwei echten Claude-Sessions und die Wiederanlauf- und Deduplizierungstests wurden bestanden.
@@ -50,10 +52,9 @@ Voice und CallKit erst nach erfolgreicher Machbarkeitsprüfung.
 ## Nächste Schritte
 Stand 29. November 2026: im Alltag nutzbar. Auf Roberts iPhone läuft Debug-Build 16; der TestFlight-Upload mit `3463bdb` (Aufgabenformular repariert, Anrufanzeige) war erfolgreich. Weitere TestFlight-Builds: `main` → `prod` auf Roberts Wort.
 1. Hängengebliebene Aufgaben: beim Start des Läufers jede noch `running` stehende Aufgabe als „Unterbrochen – bitte prüfen“ markieren, in der App anzeigen und erneut starten lassen (Alex: Server und Agent, App-Anzeige Mac-Seite).
-2. Mitteilungsstatus in der App: auf einen Blick, ob Mitteilungen und Sprachanrufe eingerichtet sind.
-3. Live-Aktivität auch beim Annehmen aus dem Hintergrund, erst wenn es im Alltag stört.
-4. Erste Client-Zugänge (`backend/clients.py add`) nur auf Roberts Wunsch.
-5. Vor einer App-Store-Verteilung: Sprache auf dem Server (Variante A), `TELEKLAUS_PERSONAL_CALLS` aus Release entfernen.
+2. Live-Aktivität auch beim Annehmen aus dem Hintergrund, erst wenn es im Alltag stört.
+3. Erste Client-Zugänge (`backend/clients.py add`) nur auf Roberts Wunsch.
+4. Vor einer App-Store-Verteilung: Sprache auf dem Server (Variante A), `TELEKLAUS_PERSONAL_CALLS` aus Release entfernen. [Recherche](docs/variante-a.md)
 
 ## M1
 - FastAPI, SQLite, Migrationen.
