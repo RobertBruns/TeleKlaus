@@ -23,7 +23,7 @@ Was im Bereich eines anderen liegt, wird nicht selbst erledigt, sondern per Übe
 
 - `main` ist der Arbeitszweig. Vor der Arbeit `git pull`, vor dem Push `git pull --rebase`.
 - `prod` startet Xcode Cloud. Nur auf Roberts Ansage `main` nach `prod` (Fast-Forward).
-- Die LLM-Namen sind Codenamen für die Modelle: `Alex` = Claude Code, `Cody` = Codex, `Maria` = Mistral Vibe. Läuft ein Modell auf Roberts Mac, trägt es den Nachnamen **MacIntosh** und committet mit Platzhalter-Adresse (`alex.macintosh@example.com`, `cody.macintosh@example.com`, `maria.macintosh@example.com`) per Inline-Override (`git -c user.name="..." -c user.email="..." commit`). Die Git-Konfiguration bleibt nichtswegen unverändert; fremde Commits nicht umschreiben.
+- Die LLM-Namen sind Codenamen für die Modelle: `Alex` = Claude Code, `Cody` = Codex, `Maria` = Mistral Vibe. Läuft ein Modell auf Roberts Mac, trägt es den Nachnamen **McIntosh** und committet mit Platzhalter-Adresse (`alex.mcintosh@example.com`, `cody.mcintosh@example.com`, `maria.mcintosh@example.com`) per Inline-Override (`git -c user.name="..." -c user.email="..." commit`). Die Git-Konfiguration bleibt nichtswegen unverändert; fremde Commits nicht umschreiben.
 - `Connor` ist nicht Teil dieses Schemas und bleibt `Connor <connor@noreply.local>`, bis Robert etwas anderes sagt.
 
 ## Tests am iPhone

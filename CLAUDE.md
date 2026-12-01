@@ -5,12 +5,12 @@
 
 Die LLM-Namen sind Codenamen für die Modelle: `Alex` = Claude Code, `Cody` = Codex,
 `Maria` = Mistral Vibe. Läuft ein Modell auf Roberts Mac, trägt es den Nachnamen
-**MacIntosh**. Wer wie committet und signiert, steht in den maschinenweiten Dateien
+**McIntosh**. Wer wie committet und signiert, steht in den maschinenweiten Dateien
 und gilt von allein:
 
-- Claude Code: `~/.claude/CLAUDE.md` — **Alex MacIntosh** `<alex.macintosh@example.com>`
-- Codex: `~/.codex/AGENTS.md` — **Cody MacIntosh** `<cody.macintosh@example.com>`
-- Mistral Vibe: `~/.vibe/AGENTS.md` — **Maria MacIntosh** `<maria.macintosh@example.com>`
+- Claude Code: `~/.claude/CLAUDE.md` — **Alex McIntosh** `<alex.mcintosh@example.com>`
+- Codex: `~/.codex/AGENTS.md` — **Cody McIntosh** `<cody.mcintosh@example.com>`
+- Mistral Vibe: `~/.vibe/AGENTS.md` — **Maria McIntosh** `<maria.mcintosh@example.com>`
 
 Dieses Repo fügt nur Abweichendes hinzu:
 
