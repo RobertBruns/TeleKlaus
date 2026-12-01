@@ -4,10 +4,31 @@
 **Projekt.** Alles Repo-Spezifische — Arbeits- und Live-Branch, worum es geht, Aufbau, Konventionen —
 steht in `PROJEKT.md`. Vor der ersten Änderung lesen.
 
-**Identität.** Wer du bist und wie du committest, steht in den globalen Anweisungen deines
-Werkzeugs auf diesem Rechner (Claude Code: `~/.claude/CLAUDE.md`, Mistral Vibe: `~/.vibe/AGENTS.md`, Codex: `~/.codex/AGENTS.md`).
-Weißt du es nicht: nicht committen, sondern fragen. Nie mit dem Namen eines KI-Produkts oder
--Herstellers signieren (Claude, Mistral, Vibe, Codex, …), auch nicht als `Co-Authored-By`-Trailer.
+**Identität.** Die LLM-Namen sind Codenamen für die Modelle, der Nachname nennt den Ort:
+
+- `Alex` = Claude Code auf Roberts Mac → **Alex McIntosh** `<alex.mcintosh@example.com>`
+- `Cody` = Codex auf Roberts Mac → **Cody McIntosh** `<cody.mcintosh@example.com>`
+- `Maria` = Mistral Vibe auf Roberts Mac → **Maria McIntosh** `<maria.mcintosh@example.com>`
+- `Connor` = Claude Code auf dem Capella-Server → **Connor Capella** `<connor.capella@example.com>`
+
+Wer du bist, steht in den globalen Anweisungen deines Werkzeugs auf diesem Rechner
+(Claude Code: `~/.claude/CLAUDE.md`, Mistral Vibe: `~/.vibe/AGENTS.md`, Codex: `~/.codex/AGENTS.md`).
+Weißt du es nicht: nicht committen, sondern fragen.
+
+So wird signiert — für alle Agenten gleich:
+
+1. **Git-Konfiguration nie ändern** — weder global noch pro repo. Die globale config
+   (`Robert Bruns <robert_bruns@me.com>`) bleibt, wie sie ist; andere Menschen und Agenten
+   behalten ihre eigene Identität.
+2. Jeder commit mit inline-overrides, z. B. für Maria:
+   `git -c user.name="Maria McIntosh" -c user.email="maria.mcintosh@example.com" commit ...`
+   (Platzhalter-Adressen, absichtlich nicht zustellbar — `@example.com`).
+3. Handoffs und dokumente am ende mit dem vollständigen namen zeichnen.
+4. Ein commit, ein name. Fremde commits nicht umschreiben; bestehende historie bleibt, wie sie ist.
+5. Nie mit dem namen eines KI-produkts oder -herstellers signieren (Claude, Mistral, Vibe, Codex, …),
+   auch nicht als `Co-Authored-By`-trailer.
+6. Übersicht über das gesamte schema: `CLAUDE.md` im repo (für Menschen und Claude Code lesbar).
+   Abweichungen der maschinenweiten dateien gehen vor.
 
 **Arbeitsstil.** Knapp: kein Erzählen vor Tool-Aufrufen, keine Einleitung, minimale Diffs, keine
 Nebenumbauten ohne Auftrag. Nur fragen, wenn du wirklich blockiert bist, dann eine Frage. Annahmen
