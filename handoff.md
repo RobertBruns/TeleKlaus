@@ -2,6 +2,8 @@
 Stand: 2026-11-30
 
 ## Status
+Am 1. Dezember 2026 ausgerollt auf Styx (`41a3280`, Datenbank Version 10, Sicherung `dispatcher.sqlite.bak-b182e51-vor-010`): Mitteilungstext je Ereignisart („Claude hat eine Frage“ usw.) und Jobzustand `interrupted` (der Läufer markiert beim Start jede noch laufende Aufgabe als „Unterbrochen – bitte prüfen“; Läufer auf Capella neu gestartet, Aufruf bestätigt). Gerätetest von Build 17 bestanden, vier Befunde offen: [Ergebnis](handoffs/2026-12-01-alex-build-17-geraetetest-ergebnis.md). App-Seite für `interrupted`: [Auftrag an Cody](handoffs/2026-12-01-cody-unterbrochene-aufgaben.md), die drei Befunde kommen vorher.
+
 Build 17 (`73ce487`): Xcode Cloud meldet Erfolg. TestFlight-Verfügbarkeit und Gerätetests 1–7 (Gesprächsrahmen, Versand, Wiederholen, Überspringen, Ablehnen/Auflegen, Attention/Stimme und verpasster Anruf) sind ungeprüft. [Gerätetest-Übergabe](handoffs/2026-12-01-alex-build-17-geraetetest-antwort.md)
 
 Build 18 ergänzt den Mitteilungsstatus in der App (Status → Mitteilungsstatus): Mitteilungserlaubnis, letzte Anmeldung von Alert- und VoIP-Token mit Uhrzeit, Mikrofon und Spracherkennung, APNs-Umgebung, mit Handlungshinweis und Sprung in die iOS-Einstellungen bei Warnzeichen. Debug und Release sind lokal gebaut; der Gerätetest über TestFlight steht auf Roberts Wort. [Übergabe zum Mitteilungsstatus](handoffs/2026-12-01-alex-mitteilungsstatus-antwort.md) · [Review zu Build 17](handoffs/2026-12-01-alex-build-17-review-antwort.md)
