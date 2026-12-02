@@ -23,8 +23,9 @@ des Namens darin; steht dort nichts zu dir, frage nach, bevor du committest.
 
 Wer du bist, steht in den globalen Anweisungen deines Werkzeugs auf diesem Rechner
 (Claude Code: `~/.claude/CLAUDE.md`, Mistral Vibe: `~/.vibe/AGENTS.md`, Codex: `~/.codex/AGENTS.md`).
-Ein Commit mit ungeprüfter oder falscher Identität ist ein Fehler und muss als Rewrite korrigiert werden;
-deshalb gilt die Prüfung oben vor jedem ersten Commit einer Session.
+Ein Commit mit ungeprüfter oder falscher Identität ist ein Fehler. Bemerkst du vor dem Push, dass die
+Identität falsch war, korrigiere den eigenen Commit (`commit --amend`); nach dem Push nicht umschreiben,
+sondern Robert melden. Deshalb gilt die Prüfung oben vor jedem ersten Commit einer Session.
 
 So wird signiert — für alle Agenten gleich:
 
