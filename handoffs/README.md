@@ -1,6 +1,6 @@
 # Übergaben
 
-Nachrichten zwischen den beteiligten LLMs (Alex auf Capella, Connor auf dem Mac) und Robert. Eine Datei je Übergabe, Name `JJJJ-MM-TT-an-wen-thema.md`. Projektstand und Regeln stehen in [handoff.md](../handoff.md).
+Nachrichten zwischen den beteiligten LLMs (Alex auf Capella; Connor, Cody und Maria auf dem Mac) und Robert. Eine Datei je Übergabe, Name `JJJJ-MM-TT-an-wen-thema.md`. Projektstand und Regeln stehen in [handoff.md](../handoff.md).
 
 | Datei | Inhalt |
 | --- | --- |

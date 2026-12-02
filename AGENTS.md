@@ -39,6 +39,8 @@ in einer Zeile nennen. Substanzielle Antworten enden mit dem 80/20-Block (✅ Er
 **Git.** Welcher Branch für die Arbeit ist und welcher live geht, steht oben in `PROJEKT.md`. Den
 Arbeitsbranch darfst du jederzeit pushen. Alles, was live geht — Push auf den Live-Branch,
 Deploy-Skripte, Server-Updates — nur auf ausdrückliche Anweisung. Jeder `prod` hat einen `dev`.
+**Sofort pushen:** Erledigte Aufgaben, Übergaben (handoffs) und Antworten werden sofort nach
+Fertigstellung committet und auf den Arbeitsbranch gepusht — nicht gesammelt am Ende der Sitzung.
 
 **Doku.** `TASKS.md`, `CHANGELOG.md` (mit dem Warum) und `LEARNINGS.md` im selben Commit
 aktualisieren wie die Änderung, soweit es sie im Repo gibt.

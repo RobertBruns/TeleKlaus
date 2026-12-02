@@ -1,6 +1,6 @@
 # Zusammenarbeit in TeleKlaus
 
-Stand 29. November 2026. Gilt für alle, die in diesem Repo arbeiten. Robert entscheidet, die LLMs arbeiten ihm zu.
+Stand 1. Dezember 2026. Gilt für alle, die in diesem Repo arbeiten. Robert entscheidet, die LLMs arbeiten ihm zu.
 
 ## Wer macht was
 
@@ -8,6 +8,7 @@ Stand 29. November 2026. Gilt für alle, die in diesem Repo arbeiten. Robert ent
 | --- | --- | --- |
 | Dispatcher (`backend/`), Agent und Skripte (`agent/`, `tk-claude`, `tk-notify`) | Alex (Claude Code auf Capella) | Deploy auf Styx, Prüfungen auf Styx, Test-Pushes, Test-Fragen per `tk-claude` |
 | iOS-App (`ios/`) | Mac-Seite: Connor, Cody | Builds, Signierung, Installation per Apple Configurator, Xcode Cloud |
+| Code-Reviews, Recherchen, Doku | Maria (Mistral Vibe auf Roberts Mac) | — |
 | Entscheidungen, Tests am iPhone, alles Live | Robert | Push auf `prod`, Server-Updates freigeben, iPhone bedienen |
 
 Was im Bereich eines anderen liegt, wird nicht selbst erledigt, sondern per Übergabe erbeten. Das gilt auch für Prüfungen: Die Mac-Seite prüft nichts auf Styx, Alex installiert nichts aufs iPhone.
