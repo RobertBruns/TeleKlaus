@@ -9,6 +9,8 @@ Stand: 2026-12-01 · [Aktuelle Übergabe für Robert](handoffs/2026-12-01-robert
 - **App-Übersicht:** Entwürfe von Cody und Victor abwarten, dann wählen ([Auftrag](handoffs/2026-12-02-cody-victor-app-uebersicht.md)).
 
 ## Status
+**Neu am 2. Dezember 2026:** Anruf-Screen hat einen Lautsprecher-Knopf (Hörer/Lautsprecher umschalten), auf `main`, nicht gebaut; Geräteprüfung offen. [Übergabe](handoffs/2026-12-02-victor-lautsprecher-im-anruf.md) · CarPlay braucht vorab die CarPlay-Entitlements von Apple.
+
 **Pausiert seit 2. Dezember 2026:** Läufer (`tk-job run`) und Morgen-Review sind auf Capella ausgeschaltet (Cron auskommentiert), bis Robert sie wieder freigibt; Einzelheiten und Wiedereinschalten in [docs/betrieb.md](docs/betrieb.md). Nicht von sich aus wieder einschalten. Gerätetest von Build 18: Punkte 1–3 bestanden ([Antwort](handoffs/2026-12-02-alex-testflight-18-geraetetest-antwort.md)), Punkt 4 (unterbrochene Aufgabe) ebenfalls bestanden, mit Feinschliff-Vorschlag für den Dialog.
 
 Build 20 zeigt unterbrochene Aufgaben mit einem Warnhinweis und legt nach Bestätigung eine neue Aufgabe mit demselben Projekt, Auftrag und Profil an. [Übergabe zu Build 20](handoffs/2026-12-01-alex-unterbrochene-aufgaben-antwort.md)

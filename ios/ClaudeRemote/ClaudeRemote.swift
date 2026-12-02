@@ -876,6 +876,16 @@ private struct ActiveCallOverlay: ViewModifier {
                                 .foregroundStyle(.secondary)
                             Text(call.startedAt, style: .timer)
                                 .monospacedDigit()
+                            Button {
+                                Task {
+                                    do { try await calls.toggleSpeaker(call.id) }
+                                    catch { endProblem = error.localizedDescription }
+                                }
+                            } label: {
+                                Label(calls.speakerOn ? "Lautsprecher aus" : "Lautsprecher an",
+                                      systemImage: calls.speakerOn ? "speaker.wave.2.fill" : "speaker.slash.fill")
+                            }
+                            .buttonStyle(.bordered)
                             Button("Auflegen", systemImage: "phone.down.fill") {
                                 Task {
                                     ending = true
@@ -909,6 +919,7 @@ private final class VoiceCalls: NSObject, ObservableObject, PKPushRegistryDelega
     private let callController = CXCallController()
     private let logger = Logger(subsystem: "com.paulmakesstuff.teleklaus", category: "CallActivity")
     @Published private(set) var activeCall: ActiveCall?
+    @Published private(set) var speakerOn = false
     private var activity: Activity<CallActivityAttributes>?
     private var registry: PKPushRegistry?
     private var token: String?
@@ -980,6 +991,12 @@ private final class VoiceCalls: NSObject, ObservableObject, PKPushRegistryDelega
     func endFromApp(_ id: UUID) async throws {
         guard activeCall?.id == id else { return }
         try await callController.request(CXTransaction(action: CXEndCallAction(call: id)))
+    }
+
+    func toggleSpeaker(_ id: UUID) async throws {
+        guard activeCall?.id == id, answered else { return }
+        try AVAudioSession.sharedInstance().overrideOutputAudioPort(speakerOn ? .none : .speaker)
+        speakerOn.toggle()
     }
 
     func registerToken() async {
@@ -1123,6 +1140,7 @@ private final class VoiceCalls: NSObject, ObservableObject, PKPushRegistryDelega
         callID = nil
         answered = false
         activeCall = nil
+        speakerOn = false
         if let activity {
             self.activity = nil
             Task { await activity.end(nil, dismissalPolicy: .immediate) }
