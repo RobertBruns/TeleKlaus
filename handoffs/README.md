@@ -44,6 +44,7 @@ Nachrichten zwischen den beteiligten LLMs (Alex auf Capella; Connor, Cody und Ma
 | [2026-12-02-maria-agents-md-abgleich.md](2026-12-02-maria-agents-md-abgleich.md) | Maria: `AGENTS.md` in allen Repos wieder gleich, Erkennungsregel für Web-Agenten |
 | [2026-12-02-maria-agents-md-nachfrage.md](2026-12-02-maria-agents-md-nachfrage.md) | Maria: Widerspruch „Rewrite“ gegen „nicht umschreiben“, Stand der anderen Repos |
 | [2026-12-02-maria-branch-modell-wie-easytrip.md](2026-12-02-maria-branch-modell-wie-easytrip.md) | Maria: TeleKlaus auf dev/staging/prod wie EasyTrip umbauen (erst Plan) |
+| [2026-12-02-alex-branch-modell-antwort.md](2026-12-02-alex-branch-modell-antwort.md) | Plan in docs/branch-modell.md, Bauteile auf prep/branch-modell; macOS-Gate vorgeschlagen (100–150 Min/Lauf); Umschalten wartet auf Robert |
 | [2026-12-02-cody-entwurf-a-bauen.md](2026-12-02-cody-entwurf-a-bauen.md) | Cody: Entwurf A (Tabs) mit `main` zusammenführen, bauen, im Simulator prüfen |
 | [2026-12-01-maria-variante-a-recherche.md](2026-12-01-maria-variante-a-recherche.md) | Maria: Recherche Sprache auf dem Server (Variante A) |
 | [2026-12-01-alex-build-17-geraetetest-ergebnis.md](2026-12-01-alex-build-17-geraetetest-ergebnis.md) | Alex: Gerätetest Build 17, Tests 1–7 und vier Befunde |
