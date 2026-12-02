@@ -63,6 +63,15 @@ In Xcode [das Projekt](../ios/ClaudeRemote.xcodeproj/project.pbxproj) öffnen, e
 
 Für Push die App-ID im Apple Developer Account mit Push Notifications versehen, ein passendes Provisioning Profile verwenden und den APNs-Worker mit passendem Key, Team, Topic und Sandbox- oder Produktionsumgebung starten. Auf dem iPhone „Mitteilungen aktivieren“ wählen und danach einen neuen Fragebatch erzeugen. Beim Antippen der Mitteilung soll die App die Frage über ihre authentifizierte Verbindung laden. [iOS-Anleitung](../ios/README.md) · [Backend-Anleitung](../backend/README.md)
 
+## Läufer und Morgen-Review pausiert (seit 2. Dezember 2026)
+
+Auf Roberts Wunsch sind beide Cron-Einträge auf Capella auskommentiert (`#PAUSE 2026-12-02`): der Läufer `tk-job run` (alle fünf Minuten) und der Morgen-Review (werktags 7:40). Grund: Der Review nutzt das Profil „bearbeiten“ und startete heute fünf Aufgaben, bevor wir den Ablauf im Griff haben. Solange pausiert ist:
+
+- Neue Aufgaben (App, `tk-job new`) werden eingereiht, laufen aber nicht.
+- Vier Review-Aufgaben vom 2. Dezember warten noch (passPhoto, NutriTrack, KlausGPT, klaus). Sie laufen los, sobald der Läufer wieder startet. Vorher in der App abbrechen, wenn sie nicht mehr gewollt sind.
+- Eine EasyTrip-Aufgabe stand beim Stopp auf „läuft“; beim nächsten Läuferstart wird sie „Unterbrochen – bitte prüfen“.
+- Wieder einschalten: `crontab ~/.claude-remote/crontab.bak-2026-12-02` (Sicherung der Fassung vor der Pause). Vorher entscheiden: Profil „lesen“ statt „bearbeiten“ für den Review, Zahl der Aufgaben, wartende Aufgaben abbrechen.
+
 ## Fehlersuche
 
 | Beobachtung | Prüfen |
