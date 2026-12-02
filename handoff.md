@@ -2,7 +2,7 @@
 Stand: 2026-12-01 · [Aktuelle Übergabe für Robert](handoffs/2026-12-01-robert-stand-build-19.md)
 
 ## Status
-**Pausiert seit 2. Dezember 2026:** Läufer (`tk-job run`) und Morgen-Review sind auf Capella ausgeschaltet (Cron auskommentiert), bis Robert sie wieder freigibt; Einzelheiten und Wiedereinschalten in [docs/betrieb.md](docs/betrieb.md). Nicht von sich aus wieder einschalten. Gerätetest von Build 18: Punkte 1–3 bestanden ([Antwort](handoffs/2026-12-02-alex-testflight-18-geraetetest-antwort.md)), Punkt 4 (unterbrochene Aufgabe) offen.
+**Pausiert seit 2. Dezember 2026:** Läufer (`tk-job run`) und Morgen-Review sind auf Capella ausgeschaltet (Cron auskommentiert), bis Robert sie wieder freigibt; Einzelheiten und Wiedereinschalten in [docs/betrieb.md](docs/betrieb.md). Nicht von sich aus wieder einschalten. Gerätetest von Build 18: Punkte 1–3 bestanden ([Antwort](handoffs/2026-12-02-alex-testflight-18-geraetetest-antwort.md)), Punkt 4 (unterbrochene Aufgabe) ebenfalls bestanden, mit Feinschliff-Vorschlag für den Dialog.
 
 Build 20 zeigt unterbrochene Aufgaben mit einem Warnhinweis und legt nach Bestätigung eine neue Aufgabe mit demselben Projekt, Auftrag und Profil an. [Übergabe zu Build 20](handoffs/2026-12-01-alex-unterbrochene-aufgaben-antwort.md)
 
