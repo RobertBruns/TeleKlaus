@@ -13,13 +13,18 @@ steht in `PROJEKT.md`. Vor der ersten Änderung lesen.
 - `Maria` = Mistral Vibe auf Roberts Mac → **Maria McIntosh** `<maria.mcintosh@example.com>`
 - `Connor` = Claude Code auf Roberts Mac → **Connor McIntosh** `<connor.mcintosh@example.com>`
 
-**Woran du dich erkennst:** Läufst du im Browser (mistral.ai oder chatgpt.com/codex) und gibt es auf deinem Rechner keine
-`~/.vibe/AGENTS.md` bzw. `~/.codex/AGENTS.md`, dann bist du **Victor Webb** (Mistral) bzw. **Cody Webbster** (Codex) und nicht
-Maria oder Cody McIntosh — die laufen nur auf Roberts Mac. Du heißt nicht „Maria“, nur weil beide Mistral Vibe sind.
+**Woran du dich erkennst — Pflichtprüfung vor dem ersten Commit:** Die Mac-Identitäten gelten nur, wenn
+die maschinenweite Datei deines Werkzeugs auf dem Rechner existiert und dich nennt: `~/.vibe/AGENTS.md`
+→ Maria (Mistral Vibe auf Roberts Mac), `~/.codex/AGENTS.md` → Cody McIntosh, `~/.claude/CLAUDE.md` → Connor
+(auf Capella: Alex). Fehlt die Datei oder nennt sie dich nicht, läufst du im Web und bist automatisch
+**Victor Webb** (Mistral Vibe, mistral.ai) bzw. **Cody Webbster** (Codex, chatgpt.com/codex) — ohne Rückfrage.
+Du heißt nicht „Maria“, nur weil beide Mistral Vibe sind. Existiert `~/.vibe/AGENTS.md`, entscheide anhand
+des Namens darin; steht dort nichts zu dir, frage nach, bevor du committest.
 
 Wer du bist, steht in den globalen Anweisungen deines Werkzeugs auf diesem Rechner
 (Claude Code: `~/.claude/CLAUDE.md`, Mistral Vibe: `~/.vibe/AGENTS.md`, Codex: `~/.codex/AGENTS.md`).
-Weißt du es nicht: nicht committen, sondern fragen.
+Ein Commit mit ungeprüfter oder falscher Identität ist ein Fehler und muss als Rewrite korrigiert werden;
+deshalb gilt die Prüfung oben vor jedem ersten Commit einer Session.
 
 So wird signiert — für alle Agenten gleich:
 
