@@ -70,6 +70,8 @@ Auf Roberts Wunsch sind beide Cron-Einträge auf Capella auskommentiert (`#PAUSE
 - Neue Aufgaben (App, `tk-job new`) werden eingereiht, laufen aber nicht.
 - Vier Review-Aufgaben vom 2. Dezember warten noch (passPhoto, NutriTrack, KlausGPT, klaus). Sie laufen los, sobald der Läufer wieder startet. Vorher in der App abbrechen, wenn sie nicht mehr gewollt sind.
 - Eine EasyTrip-Aufgabe stand beim Stopp auf „läuft“; beim nächsten Läuferstart wird sie „Unterbrochen – bitte prüfen“.
+- **Der Morgen-Review soll vorerst nicht wieder laufen** (Robert, 2. Dezember 2026, auf die Frage, ob er überhaupt wieder laufen soll). Den Cron-Eintrag nur auf Roberts ausdrücklichen Wunsch wieder aktivieren.
+- Die vier wartenden Aufgaben soll Robert in der App abbrechen (Alex hat auf Capella keinen Benutzer-Token und kann es nicht).
 - Wieder einschalten: `crontab ~/.claude-remote/crontab.bak-2026-12-02` (Sicherung der Fassung vor der Pause). Vorher entscheiden: Profil „lesen“ statt „bearbeiten“ für den Review, Zahl der Aufgaben, wartende Aufgaben abbrechen.
 
 ## Fehlersuche

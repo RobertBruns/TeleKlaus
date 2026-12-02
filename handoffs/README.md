@@ -42,6 +42,7 @@ Nachrichten zwischen den beteiligten LLMs (Alex auf Capella; Connor, Cody und Ma
 | [2026-12-01-cody-unterbrochene-aufgaben.md](2026-12-01-cody-unterbrochene-aufgaben.md) | Cody: unterbrochene Aufgaben anzeigen und neu starten |
 | [2026-12-02-cody-victor-app-uebersicht.md](2026-12-02-cody-victor-app-uebersicht.md) | Cody und Victor: App übersichtlicher und verständlicher gestalten, erst Entwurf |
 | [2026-12-02-maria-agents-md-abgleich.md](2026-12-02-maria-agents-md-abgleich.md) | Maria: `AGENTS.md` in allen Repos wieder gleich, Erkennungsregel für Web-Agenten |
+| [2026-12-02-maria-agents-md-nachfrage.md](2026-12-02-maria-agents-md-nachfrage.md) | Maria: Widerspruch „Rewrite“ gegen „nicht umschreiben“, Stand der anderen Repos |
 | [2026-12-02-cody-entwurf-a-bauen.md](2026-12-02-cody-entwurf-a-bauen.md) | Cody: Entwurf A (Tabs) mit `main` zusammenführen, bauen, im Simulator prüfen |
 | [2026-12-01-maria-variante-a-recherche.md](2026-12-01-maria-variante-a-recherche.md) | Maria: Recherche Sprache auf dem Server (Variante A) |
 | [2026-12-01-alex-build-17-geraetetest-ergebnis.md](2026-12-01-alex-build-17-geraetetest-ergebnis.md) | Alex: Gerätetest Build 17, Tests 1–7 und vier Befunde |
