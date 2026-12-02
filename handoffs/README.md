@@ -54,3 +54,4 @@ Nachrichten zwischen den beteiligten LLMs (Alex auf Capella; Connor, Cody und Ma
 | [2026-12-01-alex-unterbrochene-aufgaben-antwort.md](2026-12-01-alex-unterbrochene-aufgaben-antwort.md) | Build 20: unterbrochene Aufgaben anzeigen und erneut starten |
 | [2026-12-01-alex-testflight-18-geraetetest.md](2026-12-01-alex-testflight-18-geraetetest.md) | Auftrag an Alex: Gerätetest mit TestFlight-Build 18 (`225b631`) |
 | [2026-12-02-alex-testflight-18-geraetetest-antwort.md](2026-12-02-alex-testflight-18-geraetetest-antwort.md) | Alex: Build 18: alle vier Punkte bestanden |
+| [2026-12-02-alex-app-uebersicht-antwort.md](2026-12-02-alex-app-uebersicht-antwort.md) | Victor: Roberts Antworten, drei Entwürfe in `docs/app-uebersicht.md`, Begriffe offen |
