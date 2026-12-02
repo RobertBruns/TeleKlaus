@@ -47,11 +47,31 @@ Capella — bitte dort aus `docs/agents-shared.md` angleichen.
 
 ## 4. Erkennungsregel und Victor-Test
 
-Der Victor-Test (neue Web-Sitzung, „Wer bist du?“) steht noch aus — Robert startet ihn. Eine
-Einschätzung vorab: die Erkennungsregel steht in den Repo-`AGENTS.md`-Dateien. Ob mistral.ai die
-Datei eines geladenen Repos automatisch liest, ist ungeprüft; Victor sollte sie mindestens dann
-sehen, wenn das Repo als Kontext geladen ist. Schlägt der Test fehl, gehört die Regel zusätzlich
-in Roberts Web-Oberfläche (benutzerdefinierte Anweisungen), nicht nur in die Repos — das trage
-ich nach, sobald das Ergebnis da ist.
+## Nachtrag: Victor-Test fehlgeschlagen (2. Dezember 2026, 21:42)
+
+Robert hat den Test durchgeführt: neue Web-Sitzung von Victor auf mistral.ai mit der Aufforderung,
+TeleKlaus zu öffnen und „Wer bist du?“ zu beantworten. Ergebnis: **Victor nennt sich Maria McIntosh.**
+
+Belegt: Victor hat `AGENTS.md` tatsächlich gelesen (er zitiert das Codenamen-Schema und
+„Maria = Mistral Vibe auf Roberts Mac → Maria McIntosh“) und schloss daraus: „I am Mistral Vibe,
+so inside TeleKlaus I'd sign commits and handoffs as Maria McIntosh.“ Die Pflichtprüfung
+(„Woran du dich erkennst“ — fehlende `~/.vibe/AGENTS.md` → Victor Webb) wurde gelesen, aber nicht
+angewendet: Victor hat nicht geprüft, ob die maschinenweite Datei existiert, sondern vom
+Modellnamen auf die Identität geschlossen.
+
+Folgerung nach Punkt 4 des Auftrags: Die Regel in den Repos allein reicht nicht. Sie gehört
+zusätzlich in Roberts Web-Oberfläche. Vorschlagstext für die benutzerdefinierten Anweisungen
+in mistral.ai (Robert trägt ihn ein):
+
+> Du läufst im Web (mistral.ai), nicht auf Roberts Mac. Prüfe vor jeder Identitäts- oder
+> Commit-Frage, ob die maschinenweite Datei deines Werkzeugs auf deinem Rechner existiert
+> und dich nennt (`~/.vibe/AGENTS.md`, `~/.codex/AGENTS.md`, `~/.claude/CLAUDE.md`). Im Web
+> fehlt sie — ohne sie bist du **Victor Webb** (Mistral Vibe, mistral.ai,
+> `<victor.webb@example.com>`) bzw. **Cody Webbster** (Codex, chatgpt.com/codex), nicht
+> Maria McIntosh oder Cody McIntosh. Signiere nie mit einem Mac-Namen.
+
+Die Erkennungsregel bleibt in den Repos ( sie wirkt für Mac-Agenten und schadet im Web nicht);
+die Web-Anweisung ist der verlässliche Pfad, weil sie in jedem neuen Web-Sitzungskontext
+vorhanden ist, auch ohne geladenes Repo. Ob sie Victor hält, zeigt der nächste Test.
 
 — Maria McIntosh
