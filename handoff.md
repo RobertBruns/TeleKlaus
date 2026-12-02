@@ -1,6 +1,13 @@
 # Claude Remote — Handoff
 Stand: 2026-12-01 · [Aktuelle Übergabe für Robert](handoffs/2026-12-01-robert-stand-build-19.md)
 
+## Offen für Robert
+
+- **Variante A** (Sprache auf dem Server, vor einer App-Store-Verteilung): Entscheidung offen. Empfehlung in [docs/variante-a.md](docs/variante-a.md): Pion-Audioserver mit Piper und Vosk auf Styx, geschätzt 18–27 Tage; Ausweichoption kleiner EU-VPS.
+- **Datenbanksicherung** `dispatcher.sqlite.bak-b182e51-vor-010` auf Styx: nach ein paar stabilen Tagen löschen (Alex fragt nach, frühestens 6. Dezember 2026).
+- **Läufer und Morgen-Review** pausiert, vier wartende Review-Aufgaben: wann und mit welchem Profil wieder einschalten ([docs/betrieb.md](docs/betrieb.md)).
+- **App-Übersicht:** Entwürfe von Cody und Victor abwarten, dann wählen ([Auftrag](handoffs/2026-12-02-cody-victor-app-uebersicht.md)).
+
 ## Status
 **Pausiert seit 2. Dezember 2026:** Läufer (`tk-job run`) und Morgen-Review sind auf Capella ausgeschaltet (Cron auskommentiert), bis Robert sie wieder freigibt; Einzelheiten und Wiedereinschalten in [docs/betrieb.md](docs/betrieb.md). Nicht von sich aus wieder einschalten. Gerätetest von Build 18: Punkte 1–3 bestanden ([Antwort](handoffs/2026-12-02-alex-testflight-18-geraetetest-antwort.md)), Punkt 4 (unterbrochene Aufgabe) ebenfalls bestanden, mit Feinschliff-Vorschlag für den Dialog.
 
