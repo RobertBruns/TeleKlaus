@@ -6,6 +6,10 @@ Stand: 2026-12-01 · [Aktuelle Übergabe für Robert](handoffs/2026-12-01-robert
 - **Variante A** (Sprache auf dem Server, vor einer App-Store-Verteilung): Entscheidung offen. Empfehlung in [docs/variante-a.md](docs/variante-a.md): Pion-Audioserver mit Piper und Vosk auf Styx, geschätzt 18–27 Tage; Ausweichoption kleiner EU-VPS.
 - **Datenbanksicherung** `dispatcher.sqlite.bak-b182e51-vor-010` auf Styx: nach ein paar stabilen Tagen löschen (Alex fragt nach, frühestens 6. Dezember 2026).
 - **Läufer und Morgen-Review** pausiert, vier wartende Review-Aufgaben: wann und mit welchem Profil wieder einschalten ([docs/betrieb.md](docs/betrieb.md)).
+- **Branch-Modell (`dev` → `staging` → `prod`, wie EasyTrip), Entscheidungen für den 3. Dezember 2026:**
+  - Soll Xcode Cloud schon `staging` bauen und testen (ohne TestFlight), oder nur `prod`? Einrichten kann es nur Robert in Xcode oder App Store Connect.
+  - Soll der macOS-Lauf bei EasyTrip bleiben? Dort läuft er laut `tests.yml` bei jedem Push auf `staging` mit (10-fach-Minuten), nicht nur von Hand.
+  - Stand: macOS-Job aus dem TeleKlaus-Plan genommen (Auftrag an Victor, [Handoff](handoffs/2026-12-02-victor-branch-modell-ohne-macos.md)); umgeschaltet wird erst auf Roberts Wort.
 - **App-Übersicht:** Robert hat am 2. Dezember 2026 Entwurf A (Tabs) gewählt. Cody baut und prüft ihn ([Auftrag](handoffs/2026-12-02-cody-entwurf-a-bauen.md)); danach Gerätetest am iPhone, dann entscheidet Robert über `main`/`prod`. Offen: welche Wörter Robert nicht versteht (Begriffe).
 
 ## Status
