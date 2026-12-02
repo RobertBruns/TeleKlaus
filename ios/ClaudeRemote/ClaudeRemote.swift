@@ -387,18 +387,152 @@ private struct MitteilungsstatusView: View {
 
 private struct Home: View {
     @ObservedObject var store: Store
-    @State private var creatingJob = false
-    @AppStorage("callRecipientName") private var callRecipientName = "Robert"
-    private static let buildRevision: String = {
+    static let buildRevision: String = {
         guard let file = Bundle.main.url(forResource: "BuildRevision", withExtension: "txt"),
               let revision = try? String(contentsOf: file, encoding: .utf8) else { return "" }
         return revision.trimmingCharacters(in: .whitespacesAndNewlines)
     }()
 
     var body: some View {
-        NavigationStack {
-            List {
-                #if DEBUG || TELEKLAUS_PERSONAL_CALLS
+        Group {
+            if store.connected {
+                TabView {
+                    NavigationStack { FragenView(store: store) }
+                        .tabItem { Label("Fragen", systemImage: "questionmark.bubble") }
+                        .badge(store.batches.filter { $0.state == "open" }.count)
+                    NavigationStack { JobsView(store: store) }
+                        .tabItem { Label("Aufgaben", systemImage: "list.bullet") }
+                    NavigationStack { VerlaufView(store: store) }
+                        .tabItem { Label("Verlauf", systemImage: "clock") }
+                    NavigationStack { EinstellungenView(store: store) }
+                        .tabItem { Label("Einstellungen", systemImage: "gearshape") }
+                }
+            } else {
+                NavigationStack { VerbindungView(store: store) }
+            }
+        }
+        .sheet(item: $store.selected) { AnswerSheet(store: store, batch: $0).showActiveCall() }
+        .alert("TeleKlaus", isPresented: Binding(
+            get: { store.problem != nil }, set: { if !$0 { store.problem = nil } }
+        )) {
+            Button("OK") { store.problem = nil }
+        } message: { Text(store.problem ?? "") }
+        .task {
+            if !store.url.isEmpty && !store.token.isEmpty { await store.connect() }
+        }
+    }
+}
+
+private struct FragenView: View {
+    @ObservedObject var store: Store
+    @State private var jobs: [Job] = []
+
+    private var open: [Batch] { store.batches.filter { $0.state == "open" } }
+    private var interrupted: [Job] { jobs.filter { $0.isInterrupted } }
+
+    var body: some View {
+        List {
+            Section("Wartet auf dich") {
+                if open.isEmpty && interrupted.isEmpty {
+                    Label("Alles erledigt.", systemImage: "checkmark.circle")
+                        .foregroundStyle(.secondary)
+                } else {
+                    ForEach(open) { batch in
+                        Button { store.selected = batch } label: {
+                            Label(batch.summary, systemImage: "questionmark.bubble.fill")
+                        }
+                    }
+                    ForEach(interrupted) { job in
+                        NavigationLink {
+                            JobDetailView(store: store, job: job, onChanged: { await load() })
+                        } label: {
+                            Label("Aufgabe „\(job.project)“ unterbrochen", systemImage: "exclamationmark.triangle")
+                                .foregroundStyle(.orange)
+                        }
+                    }
+                }
+            }
+            Section("Fragen") {
+                let answered = store.batches.filter { $0.state != "open" }
+                ForEach(open + answered) { batch in
+                    Button { store.selected = batch } label: {
+                        if batch.state == "open" {
+                            Text(batch.summary)
+                        } else {
+                            LabeledContent(batch.summary, value: "Beantwortet")
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle("Fragen")
+        .task { await load() }
+        .refreshable { await load() }
+    }
+
+    private func load() async {
+        do {
+            try await store.reload()
+            jobs = try await store.fetch("/jobs", as: [Job].self)
+        } catch { store.problem = error.localizedDescription }
+    }
+}
+
+private struct VerlaufView: View {
+    @ObservedObject var store: Store
+
+    var body: some View {
+        List {
+            ForEach(store.events) { event in
+                let project = store.sessions.first { $0.id == event.session }?.project ?? event.session
+                LabeledContent {
+                    Text(project)
+                } label: {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(event.title)
+                        if event.kind == "attention", let detail = event.detail, !detail.isEmpty {
+                            Text(detail)
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                        if let at = event.at {
+                            Text(Date(timeIntervalSince1970: at), format: .dateTime.day().month().hour().minute())
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle("Verlauf")
+        .refreshable {
+            do { try await store.reload() } catch { store.problem = error.localizedDescription }
+        }
+    }
+}
+
+private struct EinstellungenView: View {
+    @ObservedObject var store: Store
+    @AppStorage("callRecipientName") private var callRecipientName = "Robert"
+
+    var body: some View {
+        List {
+            Section("Verbindung") {
+                NavigationLink("Mitteilungsstatus") { MitteilungsstatusView() }
+                Button("Mitteilungen aktivieren") {
+                    Task {
+                        do {
+                            if try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) {
+                                UIApplication.shared.registerForRemoteNotifications()
+                            }
+                        } catch { store.problem = error.localizedDescription }
+                    }
+                }
+                Button("Verbindung bearbeiten") { store.connected = false }
+            }
+            #if DEBUG || TELEKLAUS_PERSONAL_CALLS
+            Section("Sprachanrufe") {
                 TextField("Name für die Begrüßung", text: $callRecipientName)
                     .textContentType(.givenName)
                 Button("Sprachanrufe aktivieren") {
@@ -413,126 +547,72 @@ private struct Home: View {
                     Text("Natürlichere Stimme: Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Deutsch, dort eine Premium-Stimme laden.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
-                #endif
-                if store.connected {
-                    Section("Status") {
-                        NavigationLink("Mitteilungsstatus") { MitteilungsstatusView() }
-                    }
-                    Section("Aufgaben") {
-                        Button("Neue Aufgabe", systemImage: "plus") { creatingJob = true }
-                        NavigationLink("Aufgaben anzeigen") { JobsView(store: store) }
-                    }
-                    Section("Sitzungen") {
-                        ForEach(store.sessions) { session in
-                            Menu {
-                                let target = session.mode == "autonomous" ? "interactive" : "autonomous"
-                                Button(target == "autonomous" ? "Auf Autonom umstellen" : "Auf Interaktiv umstellen") {
-                                    Task { await store.updateMode(session) }
-                                }
-                            } label: {
-                                LabeledContent(session.project, value: session.mode == "autonomous" ? "Autonom" : "Interaktiv")
-                            }
-                            .swipeActions(allowsFullSwipe: false) {
-                                Button {
-                                    Task { await store.closeSession(session) }
-                                } label: {
-                                    Label("Ausblenden", systemImage: "eye.slash")
-                                }
-                                .tint(.gray)
-                            }
-                        }
-                    }
-                    Section("Fragen") {
-                        let open = store.batches.filter { $0.state == "open" }
-                        let answered = store.batches.filter { $0.state != "open" }
-                        ForEach(open + answered) { batch in
-                            Button { store.selected = batch } label: {
-                                if batch.state == "open" {
-                                    Text(batch.summary)
-                                } else {
-                                    LabeledContent(batch.summary, value: "Beantwortet")
-                                        .foregroundStyle(.secondary)
-                                }
-                            }
-                        }
-                    }
-                    Section("Verlauf") {
-                        ForEach(store.events) { event in
-                            let project = store.sessions.first { $0.id == event.session }?.project ?? event.session
-                            LabeledContent {
-                                Text(project)
-                            } label: {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(event.title)
-                                    if event.kind == "attention", let detail = event.detail, !detail.isEmpty {
-                                        Text(detail)
-                                            .font(.footnote)
-                                            .foregroundStyle(.secondary)
-                                    }
-                                    if let at = event.at {
-                                        Text(Date(timeIntervalSince1970: at), format: .dateTime.day().month().hour().minute())
-                                            .font(.footnote)
-                                            .foregroundStyle(.secondary)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    Button("Mitteilungen aktivieren") {
-                        Task {
-                            do {
-                                if try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) {
-                                    UIApplication.shared.registerForRemoteNotifications()
-                                }
-                            } catch { store.problem = error.localizedDescription }
-                        }
-                    }
-                    Button("Verbindung bearbeiten") { store.connected = false }
-                } else {
-                    Section("Dispatcher") {
-                        TextField("HTTPS-Adresse", text: $store.url)
-                            .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-                        SecureField("Zugangstoken", text: $store.token)
-                        Button("Verbinden") { Task { await store.connect() } }
-                    }
-                }
-                if let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String {
-                    let revision = Self.buildRevision
-                    Text(revision.isEmpty ? "Build \(build)" : "Build \(build) · \(revision)")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            .navigationTitle("TeleKlaus")
-            #if DEBUG
-            .toolbar {
-                if ProcessInfo.processInfo.arguments.contains("-TeleKlausVoiceTest") {
-                    Button("Sprachtest") {
-                        Task {
-                            do { try await Notifications.calls.preview() }
-                            catch is CancellationError {}
-                            catch { store.problem = error.localizedDescription }
-                        }
-                    }
-                }
             }
             #endif
-            .refreshable {
-                if store.connected {
-                    do { try await store.reload() } catch { store.problem = error.localizedDescription }
+            Section("Sitzungen") {
+                ForEach(store.sessions) { session in
+                    Menu {
+                        let target = session.mode == "autonomous" ? "interactive" : "autonomous"
+                        Button(target == "autonomous" ? "Auf Autonom umstellen" : "Auf Interaktiv umstellen") {
+                            Task { await store.updateMode(session) }
+                        }
+                    } label: {
+                        LabeledContent(session.project, value: session.mode == "autonomous" ? "Autonom" : "Interaktiv")
+                    }
+                    .swipeActions(allowsFullSwipe: false) {
+                        Button {
+                            Task { await store.closeSession(session) }
+                        } label: {
+                            Label("Ausblenden", systemImage: "eye.slash")
+                        }
+                        .tint(.gray)
+                    }
                 }
             }
-            .sheet(item: $store.selected) { AnswerSheet(store: store, batch: $0).showActiveCall() }
-            .sheet(isPresented: $creatingJob) { NewJobView(store: store).showActiveCall() }
-            .alert("TeleKlaus", isPresented: Binding(
-                get: { store.problem != nil }, set: { if !$0 { store.problem = nil } }
-            )) {
-                Button("OK") { store.problem = nil }
-            } message: { Text(store.problem ?? "") }
-            .task {
-                if !store.url.isEmpty && !store.token.isEmpty { await store.connect() }
+            if let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String {
+                let revision = Home.buildRevision
+                Text(revision.isEmpty ? "Build \(build)" : "Build \(build) · \(revision)")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
         }
+        .navigationTitle("Einstellungen")
+        #if DEBUG
+        .toolbar {
+            if ProcessInfo.processInfo.arguments.contains("-TeleKlausVoiceTest") {
+                Button("Sprachtest") {
+                    Task {
+                        do { try await Notifications.calls.preview() }
+                        catch is CancellationError {}
+                        catch { store.problem = error.localizedDescription }
+                    }
+                }
+            }
+        }
+        #endif
+        .task { await store.reload() }
+    }
+}
+
+private struct VerbindungView: View {
+    @ObservedObject var store: Store
+
+    var body: some View {
+        Form {
+            Section("Dispatcher") {
+                TextField("HTTPS-Adresse", text: $store.url)
+                    .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                SecureField("Zugangstoken", text: $store.token)
+                Button("Verbinden") { Task { await store.connect() } }
+            }
+            if let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String {
+                let revision = Home.buildRevision
+                Text(revision.isEmpty ? "Build \(build)" : "Build \(build) · \(revision)")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .navigationTitle("Verbindung")
     }
 }
 
@@ -581,42 +661,12 @@ private struct JobsView: View {
     let store: Store
     @State private var jobs: [Job] = []
     @State private var creating = false
-    @State private var cancelling: UUID?
-    @State private var jobToRestart: Job?
-    @State private var restarting = false
-    @State private var pendingRestarts: [UUID: NewJob] = [:]
     @State private var problem: String?
 
     var body: some View {
         List(jobs) { job in
             NavigationLink {
-                Form {
-                    LabeledContent("Projekt", value: job.project)
-                    LabeledContent("Status", value: job.status)
-                    Section("Auftrag") { Text(job.prompt) }
-                    if let summary = job.formattedSummary {
-                        Section("Ergebnis") { Text(summary) }
-                    }
-                    if job.state == "queued" {
-                        Button("Aufgabe abbrechen", role: .destructive) {
-                            Task { await cancel(job) }
-                        }
-                        .disabled(cancelling != nil)
-                    }
-                    if job.isInterrupted {
-                        Button("Erneut starten") { jobToRestart = job }
-                            .disabled(restarting)
-                    }
-                }
-                .navigationTitle(job.project)
-                .confirmationDialog("Aufgabe erneut starten?", isPresented: Binding(
-                    get: { jobToRestart != nil },
-                    set: { if !$0 { jobToRestart = nil } }
-                ), titleVisibility: .visible, presenting: jobToRestart) { selectedJob in
-                    Button("Erneut starten") { Task { await restart(selectedJob) } }
-                } message: { _ in
-                    Text("TeleKlaus legt eine neue Aufgabe mit demselben Projekt und Auftrag an. Prüfe vorher, welche Änderungen die unterbrochene Aufgabe bereits vorgenommen hat.")
-                }
+                JobDetailView(store: store, job: job) { await reload() }
             } label: {
                 VStack(alignment: .leading) {
                     if job.isInterrupted {
@@ -656,28 +706,72 @@ private struct JobsView: View {
         catch { problem = error.localizedDescription }
     }
 
-    private func cancel(_ job: Job) async {
-        cancelling = job.id
-        defer { cancelling = nil }
+}
+
+private struct JobDetailView: View {
+    @ObservedObject var store: Store
+    let job: Job
+    var onChanged: () async -> Void = {}
+    @State private var cancelling = false
+    @State private var restarting = false
+    @State private var pendingRestart: NewJob?
+    @State private var showRestartDialog = false
+    @State private var problem: String?
+
+    var body: some View {
+        Form {
+            LabeledContent("Projekt", value: job.project)
+            LabeledContent("Status", value: job.status)
+            Section("Auftrag") { Text(job.prompt) }
+            if let summary = job.formattedSummary {
+                Section("Ergebnis") { Text(summary) }
+            }
+            if job.state == "queued" {
+                Button("Aufgabe abbrechen", role: .destructive) {
+                    Task { await cancel() }
+                }
+                .disabled(cancelling)
+            }
+            if job.isInterrupted {
+                Button("Erneut starten") { showRestartDialog = true }
+                    .disabled(restarting)
+            }
+        }
+        .navigationTitle(job.project)
+        .confirmationDialog("Aufgabe erneut starten?", isPresented: $showRestartDialog, titleVisibility: .visible) {
+            Button("Erneut starten") { Task { await restart() } }
+        } message: {
+            Text("TeleKlaus legt eine neue Aufgabe mit demselben Projekt und Auftrag an. Prüfe vorher, welche Änderungen die unterbrochene Aufgabe bereits vorgenommen hat.")
+        }
+        .alert("Aufgaben", isPresented: Binding(
+            get: { problem != nil }, set: { if !$0 { problem = nil } }
+        )) {
+            Button("OK") { problem = nil }
+        } message: { Text(problem ?? "") }
+    }
+
+    private func cancel() async {
+        cancelling = true
+        defer { cancelling = false }
         do {
             _ = try await store.request("/jobs/\(job.id.uuidString)/cancel", method: "POST")
-            await reload()
+            await onChanged()
         } catch {
             problem = error.localizedDescription
-            await reload()
+            await onChanged()
         }
     }
 
-    private func restart(_ job: Job) async {
+    private func restart() async {
         guard !restarting else { return }
         restarting = true
         defer { restarting = false }
-        let request = pendingRestarts[job.id] ?? job.restartRequest()
-        pendingRestarts[job.id] = request
+        let request = pendingRestart ?? job.restartRequest()
+        pendingRestart = request
         do {
             _ = try await store.request("/jobs", method: "POST", body: JSONEncoder().encode(request))
-            pendingRestarts[job.id] = nil
-            await reload()
+            pendingRestart = nil
+            await onChanged()
         } catch {
             problem = error.localizedDescription
         }
