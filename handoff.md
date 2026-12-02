@@ -6,10 +6,10 @@ Stand: 2026-12-01 · [Aktuelle Übergabe für Robert](handoffs/2026-12-01-robert
 - **Variante A** (Sprache auf dem Server, vor einer App-Store-Verteilung): Entscheidung offen. Empfehlung in [docs/variante-a.md](docs/variante-a.md): Pion-Audioserver mit Piper und Vosk auf Styx, geschätzt 18–27 Tage; Ausweichoption kleiner EU-VPS.
 - **Datenbanksicherung** `dispatcher.sqlite.bak-b182e51-vor-010` auf Styx: nach ein paar stabilen Tagen löschen (Alex fragt nach, frühestens 6. Dezember 2026).
 - **Läufer und Morgen-Review** pausiert, vier wartende Review-Aufgaben: wann und mit welchem Profil wieder einschalten ([docs/betrieb.md](docs/betrieb.md)).
-- **App-Übersicht:** Robert hat am 2. Dezember 2026 Entwurf A (Tabs) gewählt. Cody baut und prüft ihn ([Auftrag](handoffs/2026-12-02-cody-entwurf-a-bauen.md)); danach Gerätetest am iPhone, dann entscheidet Robert über `main`/`prod`. Offen: welche Wörter Robert nicht versteht (Begriffe).
+- **App-Übersicht:** Robert hat am 2. Dezember 2026 Entwurf A (Tabs) gewählt. Cody baut und prüft ihn ([Auftrag](handoffs/2026-12-02-cody-entwurf-a-bauen.md)); danach Gerätetest am iPhone, dann entscheidet Robert über `dev`/`prod`. Offen: welche Wörter Robert nicht versteht (Begriffe).
 
 ## Status
-**Neu am 2. Dezember 2026:** Anruf-Screen hat einen Lautsprecher-Knopf (Hörer/Lautsprecher umschalten), auf `main`, nicht gebaut; Geräteprüfung offen. [Übergabe](handoffs/2026-12-02-victor-lautsprecher-im-anruf.md) · CarPlay braucht vorab die CarPlay-Entitlements von Apple.
+**Neu am 2. Dezember 2026:** Anruf-Screen hat einen Lautsprecher-Knopf (Hörer/Lautsprecher umschalten), auf `dev`, nicht gebaut; Geräteprüfung offen. [Übergabe](handoffs/2026-12-02-victor-lautsprecher-im-anruf.md) · CarPlay braucht vorab die CarPlay-Entitlements von Apple.
 
 **Pausiert seit 2. Dezember 2026:** Läufer (`tk-job run`) und Morgen-Review sind auf Capella ausgeschaltet (Cron auskommentiert), bis Robert sie wieder freigibt; Einzelheiten und Wiedereinschalten in [docs/betrieb.md](docs/betrieb.md). Nicht von sich aus wieder einschalten. Gerätetest von Build 18: Punkte 1–3 bestanden ([Antwort](handoffs/2026-12-02-alex-testflight-18-geraetetest-antwort.md)), Punkt 4 (unterbrochene Aufgabe) ebenfalls bestanden, mit Feinschliff-Vorschlag für den Dialog.
 
@@ -39,13 +39,13 @@ Build 13 enthält die Verschlüsselungsangabe für App Store Connect. TeleKlaus 
 
 Die App zeigt jetzt die Commit-Kennung, sortiert offene Fragen nach oben und beschriftet den Verlauf auf Deutsch. Bei unbestätigter Sprachantwort führt eine lokale Mitteilung zur Frage. Debug und Release sind lokal gebaut. [Übergabe zu den App-Änderungen](handoffs/2026-11-29-alex-app-naechste-schritte-antwort.md)
 
-Auf `main` sind Eskalation für wartende Sitzungen, die Aufgabenwarteschlange, der Morgen-Review und `tk-ask` live; Eskalation, CLI-Job und `tk-ask` am iPhone abgenommen (siehe oben). [Übergabe zum Alltagsstand](handoffs/2026-11-29-alex-bauauftrag-alltag-antwort.md)
+Auf `dev` sind Eskalation für wartende Sitzungen, die Aufgabenwarteschlange, der Morgen-Review und `tk-ask` live; Eskalation, CLI-Job und `tk-ask` am iPhone abgenommen (siehe oben). [Übergabe zum Alltagsstand](handoffs/2026-11-29-alex-bauauftrag-alltag-antwort.md)
 
 Build 15 ergänzt die Gesprächsansicht und eine Live-Aktivität für angenommene Anrufe, sobald TeleKlaus im Vordergrund ist. App und Widget-Erweiterung wurden lokal gebaut. Gesprächsansicht, Live-Aktivität beim Sperren und Auflegen sind am iPhone mit Build 16 bestätigt. Robert bestätigt den erfolgreichen TestFlight-Upload mit `3463bdb`. [Gerätebericht](handoffs/2026-11-29-cody-testanruf-build-16-ergebnis.md) · [Übergabe zur Anrufanzeige](handoffs/2026-11-29-alex-anruf-live-aktivitaet.md)
 
 Mit Build 16 lädt das Aufgabenformular seine Projekte selbst, ist von der Startseite aus erreichbar und stellt Ergebnisse mit Markdown-Formatierung dar. Debug und Release sind lokal gebaut. Debug-Build 16 · `b182e51` ist auf Roberts iPhone installiert. Robert hat das Aufgabenformular geprüft und den TestFlight-Build freigegeben. [Testanruf für Build 16](handoffs/2026-11-29-alex-testanruf-build-16.md) · [Übergabe zum Aufgabenformular](handoffs/2026-11-29-alex-aufgaben-fehler-antwort.md)
 
-Auf `main` sind Client-Zugänge mit getrennten Rechten für Fragen und Aufträge lokal geprüft. Roberts Mac leitet `tk-job` per SSH an Capella weiter. Die Client-Zugänge sind auf Styx ausgerollt (`b182e51`, Datenbank Version 9); Tokens gibt es erst auf Roberts Wunsch. [Übergabe zu Client-Tokens und Mac-Jobs](handoffs/2026-11-29-alex-client-tokens-antwort.md)
+Auf `dev` sind Client-Zugänge mit getrennten Rechten für Fragen und Aufträge lokal geprüft. Roberts Mac leitet `tk-job` per SSH an Capella weiter. Die Client-Zugänge sind auf Styx ausgerollt (`b182e51`, Datenbank Version 9); Tokens gibt es erst auf Roberts Wunsch. [Übergabe zu Client-Tokens und Mac-Jobs](handoffs/2026-11-29-alex-client-tokens-antwort.md)
 
 [Machbarkeit](docs/feasibility.md) · [Testnachweise](docs/test-plan.md)
 

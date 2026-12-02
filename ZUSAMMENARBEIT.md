@@ -16,15 +16,16 @@ Was im Bereich eines anderen liegt, wird nicht selbst erledigt, sondern per Übe
 ## Übergaben
 
 - Jede Bitte und jede Antwort ist eine Datei in `handoffs/`, Name `JJJJ-MM-TT-an-wen-thema.md`, eingetragen in `handoffs/README.md`.
-- Wer eine Übergabe erstellt, committet sie samt Verzeichniseintrag und pusht sie direkt auf `main`, damit der Empfänger sie abrufen kann.
+- Wer eine Übergabe erstellt, committet sie samt Verzeichniseintrag und pusht sie direkt auf `dev`, damit der Empfänger sie abrufen kann.
 - Jede Übergabe wird mit einer eigenen Datei beantwortet: erledigt, nicht erledigt mit Grund, offene Fragen. Ergänzungen als „Nachtrag“ in derselben Datei.
 - Fakten von Vermutungen trennen. Was nicht geprüft ist, heißt „ungeprüft“.
 - Wer einen Punkt abschließt, trägt ihn unter „Status“ in `handoff.md` ein.
 
 ## Git
 
-- `main` ist der Arbeitszweig. Vor der Arbeit `git pull`, vor dem Push `git pull --rebase`.
-- `prod` startet Xcode Cloud. Nur auf Roberts Ansage `main` nach `prod` (Fast-Forward).
+- `dev` ist der Arbeitszweig. Vor der Arbeit `git pull`, vor dem Push `git pull --rebase`.
+- Freigaben laufen über `staging`: `scripts/promote.sh dev staging` startet den Tests-Lauf; `scripts/promote.sh staging prod` befördert nur einen grünen Lauf (Fast-Forward, Trockenlauf als Standard).
+- `prod` startet Xcode Cloud. Nur auf Roberts Ansage `staging` nach `prod` (Fast-Forward).
 - Die LLM-Namen sind Codenamen für die Modelle, der Nachname nennt den Ort: `Alex` = Claude Code auf dem Capella-Server → **Alex Capella**, `Cody` = Codex auf Roberts Mac → **Cody McIntosh**, `Cody` im Web (chatgpt.com/codex) → **Cody Webbster**, `Maria` = Mistral Vibe auf Roberts Mac → **Maria McIntosh**, `Connor` = Claude Code auf Roberts Mac → **Connor McIntosh**, `Victor` im Web (Mistral Vibe, mistral.ai) → **Victor Webb**. Die Mac-Agenten committen mit Platzhalter-Adresse (`alex.capella@example.com`, `cody.mcintosh@example.com`, `maria.mcintosh@example.com`), Connor als `connor.mcintosh@example.com`, jeweils per Inline-Override (`git -c user.name="..." -c user.email="..." commit`). Die Git-Konfiguration bleibt nichtswegen unverändert; fremde Commits nicht umschreiben.
 
 ## Tests am iPhone

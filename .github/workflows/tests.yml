@@ -1,0 +1,65 @@
+name: Tests
+
+# Freigabe-Gate (Umbau auf das Drei-Branch-Modell, siehe docs/branch-modell.md):
+# Push auf `staging` startet den Lauf automatisch — erst die Backend-Tests auf
+# Linux (1-fach-Minuten), bei Grün der macOS-Simulator-Build der iOS-App
+# (10-fach-Minuten). Push auf `dev` startet bewusst kein CI; zusätzlich manuell
+# per workflow_dispatch möglich (Actions → Tests → Run workflow). Manuell läuft
+# standardmäßig nur Linux; macOS nur mit gesetztem Schalter.
+#
+# TeleKlaus hat kein Swift-Package mit eigenen Tests wie EasyTrip; die
+# automatisierten Tests sind die Backend-Unit-Tests (fastapi, httpx, PyJWT —
+# reines Python, daher Linux-tauglich). Sie laufen hier mit Python 3.14 wie auf
+# Styx. Lokal geprüft am 2. Dezember 2026: 15 Tests, OK.
+on:
+  push:
+    branches: [staging]
+  workflow_dispatch:
+    inputs:
+      macos:
+        description: "macOS-Simulator-Build mitlaufen lassen (10-fach-Minuten)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Backend-Unit-Tests komplett auf Linux (1-fach statt 10-fach macOS).
+  # Gleicher Aufruf wie auf Styx und laut backend/README.md.
+  test-backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Abhängigkeiten installieren
+        run: pip install -r backend/requirements.txt
+      - name: Unit-Tests
+        working-directory: backend
+        run: python -B -m unittest -v
+
+  # macOS (10-fach-Minuten) nur für das, was nur dort geht: echter Compile der
+  # iOS-App inkl. Widget-Erweiterung. Startet erst, wenn die Backend-Tests grün
+  # sind — kein 10-fach-Verbrauch für einen Lauf, der ohnehin rot ist.
+  # Release-Build entfällt — Xcode Cloud archiviert auf `prod` ohnehin Release.
+  macos:
+    needs: test-backend
+    if: github.event_name == 'push' || inputs.macos == true
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build für den iOS-Simulator
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project ClaudeRemote.xcodeproj \
+            -scheme ClaudeRemote \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            | grep -E "error:|warning:|BUILD (SUCCEEDED|FAILED)"
