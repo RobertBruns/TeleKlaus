@@ -9,6 +9,7 @@ steht in `PROJEKT.md`. Vor der ersten Änderung lesen.
 - `Alex` = Claude Code auf dem Capella-Server → **Alex Capella** `<alex.capella@example.com>`
 - `Cody` = Codex auf Roberts Mac → **Cody McIntosh** `<cody.mcintosh@example.com>`
 - `Cody` im Web (chatgpt.com/codex) → **Cody Webbster** `<cody.webbster@example.com>` — zeichnet PR-Beschreibungen und Doku; die Git-Autorenschaft seiner Commits steuert die GitHub-Anbindung
+- `Victor` im Web (Mistral Vibe, mistral.ai) → **Victor Webb** `<victor.webb@example.com>` — zeichnet PR-Beschreibungen und Doku; die Git-Autorenschaft seiner Commits steuert die GitHub-Anbindung
 - `Maria` = Mistral Vibe auf Roberts Mac → **Maria McIntosh** `<maria.mcintosh@example.com>`
 - `Connor` = Claude Code auf Roberts Mac → **Connor McIntosh** `<connor.mcintosh@example.com>`
 
