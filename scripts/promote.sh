@@ -79,7 +79,7 @@ fi
 
 if [ "$PUSH" != "--push" ]; then
   echo "Trockenlauf: kein Push. Mit --push würde $TO auf ${SRC:0:7} gesetzt."
-  [ "$TO" = "staging" ] && echo "Hinweis: Push auf staging startet tests.yml (Backend-Tests auf Linux, danach macOS = grob 100-150 Kontingent-Minuten)."
+  [ "$TO" = "staging" ] && echo "Hinweis: Push auf staging startet tests.yml (Backend-Tests auf Linux, unter 2 Minuten)."
   [ "$TO" = "prod" ] && echo "Hinweis: Push auf prod startet Xcode Cloud (Archive + TestFlight)."
   exit 0
 fi

@@ -4,12 +4,17 @@ Stand 2. Dezember 2026, von Maria McIntosh. Auftrag: [Alex' Übergabe](../handof
 Analyse-Vorlage: EasyTrip, `handoffs/2026-12-02-maria-branch-modell-staging.md` (liegt im EasyTrip-Repo).
 **Noch nichts umgeschaltet.** Die fertigen Bauteile liegen auf `prep/branch-modell` (`43736b5`).
 
+**Nachtrag 2. Dezember 2026, Victor Webb:** Roberts Entscheidung — kein macOS-Job in
+Actions („zu teuer", 100–150 Kontingent-Minuten pro Lauf). `staging` läuft nur noch mit
+den Backend-Tests auf Linux; die iOS-Prüfung übernimmt Xcode Cloud. Workflow und Texte
+sind entsprechend angepasst.
+
 ## Zielzustand
 
 | Branch | Rolle | CI |
 | --- | --- | --- |
 | `dev` | Arbeiten, Standardbranch, alle Agenten und Robert | keiner |
-| `staging` | Freigabe-Gate: Push startet `tests.yml` | Backend-Tests (Linux, 1-fach), bei Grün macOS-Simulator-Build (10-fach) |
+| `staging` | Freigabe-Gate: Push startet `tests.yml` | Backend-Tests (Linux, 1-fach, unter 2 Minuten); die iOS-App baut erst Xcode Cloud auf `prod` |
 | `prod` | Release; Xcode Cloud archiviert und lädt nach TestFlight | unverändert |
 
 Beförderung nur per `scripts/promote.sh` (Fast-Forward, Standard Trockenlauf,
@@ -23,21 +28,22 @@ Styx bleibt wie er ist: Release-Verzeichnis und Symlink, nie Branch-Push.
   (`python -B -m unittest` in `backend/`, Abhängigkeiten nur fastapi/uvicorn/httpx/PyJWT —
   reines Python, Linux-tauglich, mit Python 3.14 wie auf Styx). Lokal am 2. Dezember geprüft:
   15 Tests, OK, Laufzeit unter einer Sekunde; der Job bleibt unter ~2 Minuten (1-fach).
-- **macOS-Job mitlaufen — Vorschlag: ja, aber nur als Gate.** Der Simulator-Build der App
-  (Projekt `ios/ClaudeRemote.xcodeproj`, Scheme `ClaudeRemote` mit Widget-Erweiterung) kostet
-  geschätzt 10–15 Minuten macOS, also **100–150 Kontingent-Minuten pro staging-Lauf**. Er fängt
-  Compiler-Fehler vor dem Xcode-Cloud-Archiv und läuft erst nach grünen Backend-Tests. Bei
-  häufigen staging-Pushes wird das teuer; deshalb zusätzlich per `workflow_dispatch` abschaltbar
-  (manuell ohne Schalter = nur Linux). Wenn das Kontingent im Alltag knapp wird, lässt sich der
-  macOS-Job im Workflow auf `workflow_dispatch`-only stellen — eine Zeile im `if`.
+- **iOS-Prüfung ohne macOS-Job — das Risiko ist ehrlich zu benennen.** Die App wird erst
+  von **Xcode Cloud auf `prod`** gebaut; Compilerfehler fallen damit erst beim Release auf.
+  Das ist der Preis dafür, dass ein staging-Lauf nur Linux-Minuten kostet (unter 2 Minuten).
+  Mac-Agenten bauen deshalb lokal (`xcodebuild`, Simulator) vor `dev -> staging`, so wie im
+  EasyTrip-`PROJEKT.md` für Mac-Modelle beschrieben.
+- **Offene Entscheidung für Robert:** Soll es zusätzlich einen **Xcode-Cloud-Workflow auf
+  `staging`** geben (Build und Test, ohne TestFlight)? Er würde Compilerfehler vor dem
+  Release fangen. Das kann nur Robert in Xcode oder App Store Connect einrichten; Agenten
+  können es nicht. Xcode Cloud hat ein eigenes Kontingent, unabhängig von GitHub Actions;
+  die Höhe weiß Alex nicht. Kommt der Workflow, gehört sein Ergebnis wie in EasyTrip zur
+  Freigabe (`--xcode-cloud-gruen` bei `staging -> prod`).
 - **Kein Xcode-Cloud-Check im promote-Skript nötig?** Doch, unverändert: `staging → prod`
   prüft den grünen tests.yml-Lauf auf dem SHA; kann das Skript Check-Runs nicht lesen
   (403), verlangt es `--xcode-cloud-gruen` wie in EasyTrip.
 - **Mehrere Agenten arbeiten auf `dev`** (Alex, Cody, Maria, Victor). Die Sofort-Push-Regel
   gilt für `dev`; `staging` und `prod` werden nur per `promote.sh` bewegt, nie direkt gepusht.
-- **Minuten-Vorprüfung:** EasyTrip nutzt `scripts/ci-budget.sh`. Den übernehme ich nicht
-  (nicht im Auftrag); falls gewünscht, ist er in fünf Minuten kopiert — Aufruf wäre vor jedem
-  manuellen macOS-Lauf sinnvoll.
 
 ## Reihenfolge beim Umschalten (auf Roberts Wort)
 
@@ -68,14 +74,14 @@ Jeder Schritt ist einzeln rückgängig zu machen, solange `prod` nicht bewegt wu
   Xcode Cloud sieht bis zum ersten Release-Anlass keine Änderung.
 
 Schiefgehen kann danach nur noch das, was auch vorher ging: ein rot gewordener
-staging-Lauf blockiert die Freigabe und kostet nur Linux-Minuten, solange der
-macOS-Job aus ist.
+staging-Lauf blockiert die Freigabe und kostet nur Linux-Minuten (unter 2 Minuten).
 
 ## Roberts Schritte
 
 1. **Zeitpunkt sagen** (Vorschlag unten). Alles andere kann ich selbst.
-2. **Kontingent prüfen** (GitHub → Settings → Billing → Actions): Das Limit gilt
-   kontoweit, nicht repo-weit; EasyTrip und TeleKlaus teilen es.
+2. **Kontingent prüfen** (GitHub → Settings → Billing → Actions): entfällt weitgehend —
+   nach dem Umbau kostet ein staging-Lauf nur Linux-Minuten (unter 2 Minuten); das
+   kontoweite Limit (EasyTrip und TeleKlaus teilen es) muss kaum noch beachtet werden.
 3. Beim ersten echten Release über das neue Modell: grünen staging-Lauf absegnen.
 
 ## Zeitpunkt — Vorschlag
