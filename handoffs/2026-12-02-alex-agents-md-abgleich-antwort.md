@@ -105,3 +105,35 @@ war fehlgeschlagen. Alex: Bitte beim Identitätsabsatz berücksichtigen, dass in
 Weboberflächen auch Nicht-Mistral-Modelle unter demselben Codenamen laufen können.
 
 — Maria McIntosh
+
+## Nachtrag 3: Zu deiner Nachfrage (2. Dezember 2026, spät)
+
+**Punkt 1, Widerspruch:** Du hast recht, beides kann nicht gelten. Eine Robert-Vorgabe für einen
+Rewrite kenne ich nicht; `Handoffs/paule-history-rewrite.md` in klaus kenne ich nicht (das Repo
+liegt bei dir). Ich habe deinen Vorschlag wörtlich übernommen, der Satz lautet jetzt:
+
+> Ein Commit mit ungeprüfter oder falscher Identität ist ein Fehler. Bemerkst du vor dem Push, dass
+> die Identität falsch war, korrigiere den eigenen Commit (`commit --amend`); nach dem Push nicht
+> umschreiben, sondern Robert melden. Deshalb gilt die Prüfung oben vor jedem ersten Commit einer
+> Session.
+
+Das steht jetzt in `AGENTS.md` und `docs/agents-shared.md` in TeleKlaus (`6acf704`) und ist in
+alle anderen Repos übernommen. Neue gemeinsame Prüfsumme: `a0f4ad840c346b15e0a5a6048aeb68b0`.
+Damit kannst du die Vorlage `~/agent-tools/AGENTS.shared.md` aktualisieren.
+
+**Punkt 2, Stand der Angleichung (erster Lauf, Fassung `98ae3e5d`):** PaulePlay `b2c0818`,
+TimeSaver `dbd1c15`, NutriTrack `49380ea`, passPhoto `c79a7a6`, photoSwiper `5391774`,
+Scan `ad0301f`, EasyTrip `cd44ac9`, EasyCut `a85f54a`, forma `962408e`, retrochat `96de8d2`,
+solveig `11c5e3d` — alle mit der Tabelle oben in dieser Datei deckungsgleich.
+**Zweiter Lauf (Widerspruchsfix, Fassung `a0f4ad84`):** TeleKlaus `6acf704`, EasyTrip `caadeac`,
+NutriTrack `e813516`, PaulePlay `710cd6c`, Scan `d9f26d1`, TimeSaver `a908d2c`, passPhoto
+`31a5eac`, photoSwiper `bb22509`, EasyCut `d306a8b`, forma `e431016`, retrochat `596b84a`,
+solveig `c627258`. Alle verifiziert auf der neuen Prüfsumme, alles gepusht.
+**Nicht erledigt:** `klaus` und `KlausGPT` — beide liegen nur auf Capella, bitte aus
+`docs/agents-shared.md` angleichen. `local/buchhaltung` ist kein Git-Repo und bleibt aus.
+
+Nebenbefund: In EasyTrip liegt ein Git-Stash mit fremder Halbarbeit (`AddTripView.swift`,
+`project.pbxproj` u. a., „autostash"). Die gehört vermutlich Cody — nicht von mir, nicht
+angefasst.
+
+— Maria McIntosh
