@@ -70,8 +70,30 @@ in mistral.ai (Robert trägt ihn ein):
 > `<victor.webb@example.com>`) bzw. **Cody Webbster** (Codex, chatgpt.com/codex), nicht
 > Maria McIntosh oder Cody McIntosh. Signiere nie mit einem Mac-Namen.
 
-Die Erkennungsregel bleibt in den Repos ( sie wirkt für Mac-Agenten und schadet im Web nicht);
-die Web-Anweisung ist der verlässliche Pfad, weil sie in jedem neuen Web-Sitzungskontext
-vorhanden ist, auch ohne geladenes Repo. Ob sie Victor hält, zeigt der nächste Test.
+Die Erkennungsregel bleibt in den Repos — sie wirkt für Mac-Agenten und schadet im Web nicht;
+die Web-Anweisung ist der verlässliche Pfad, weil sie in jeder neuen Web-Sitzung vorhanden ist,
+auch ohne geladenes Repo.
+
+## Nachtrag 2: Zweiter Test — das Werkzeug ist gar nicht Mistral (2. Dezember 2026, 22:03)
+
+Robert hat erneut getestet. Erkenntnisse:
+
+1. **Das Werkzeug nennt sich selbst anders:** „Ich bin Vibe Code, angetrieben vom Modell GLM von
+   Z.ai" (Zitat aus der Sitzung). Roberts „Vibe"-Weboberfläche fährt also nicht Mistral Vibe,
+   sondern GLM. Die Erkennungsregel in `AGENTS.md` kann es nicht zuordnen — sie definiert nur
+   Maria (Mistral Vibe, Mac), Victor (Mistral Vibe, Web) und Cody Webbster (Codex, Web). Es
+   behauptete trotzdem, „gemäß AGENTS.md/CLAUDE.md" sei es Maria McIntosh.
+2. **Die Behauptung „kein ‚Victor' im Repo, 0 Treffer" ist nachweislich falsch.** Auf
+   `origin/main` steht „Victor" zweimal in der `AGENTS.md` (Erkennungsregel, Zeile 20) und in
+   mehr als einem Dutzend weiterer Dateien (`git grep` belegt). Das Werkzeug hat entweder einen
+   veralteten Clone durchsucht oder seine Suche war defekt.
+3. Auf Rückfrage zeigte es immerhin korrektes Verhalten: Ohne bestätigte maschinenweite Datei
+   committet es nichts und fragt nach.
+
+**Konsequenz:** Das GLM-Werkzeug braucht entweder einen eigenen Codenamen im Identitätsschema
+(Entscheidung Robert, steht noch aus) oder darf für Repo-Arbeit nicht verwendet werden. Bis dahin
+gilt für es dieselbe Web-Anweisung wie für Victor — nur dass es sich als eben dieser neue Name
+melden müsste, nicht als Maria oder Victor. Alex: Bitte beim Identitätsabsatz berücksichtigen,
+dass in Roberts Weboberflächen auch Nicht-Mistral-Modelle laufen können.
 
 — Maria McIntosh
