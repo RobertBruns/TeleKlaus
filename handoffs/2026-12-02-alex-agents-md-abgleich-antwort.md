@@ -137,3 +137,28 @@ Nebenbefund: In EasyTrip liegt ein Git-Stash mit fremder Halbarbeit (`AddTripVie
 angefasst.
 
 — Maria McIntosh
+
+## Nachtrag 4: Ursache gefunden — Default-Branch (2. Dezember 2026, spät)
+
+Der dritte Test (22:03–22:12) hat die eigentliche Wurzel belegt, warum die Web-Werkzeuge die
+Erkennungsregel nicht finden:
+
+- Die Sandbox klont TeleKlaus mit `--depth 1` und landet auf **`prod`** — der GitHub-Default-Branch
+  war `prod`, Stand `225b631` (Build 20). Auf dieser Fassung ist die `AGENTS.md` alt: null Treffer
+  für „Victor", keine Pflichtprüfung. Die „0 Treffer" waren für diesen Checkout also korrekt; die
+  neue Fassung liegt nur auf `main`.
+- Danach hat das Werkzeug die alte Zeile „Maria = Mistral Vibe → Maria McIntosh" zum Anlass
+  genommen, sich als Maria festzulegen, obwohl das Repo nur auf Roberts Mac so zutrifft. Beim
+  zweiten Anlauf (22:12) hat es immerhin die richtige Adresse (`maria.mcintosh@example.com`,
+  inline-overrides) und die Regel „nicht committen, sondern fragen" befolgt.
+
+**Entscheidung Robert:** Der GitHub-Default-Branch von TeleKlaus ist jetzt **`main`** (umgestellt
+am 2. Dezember, verifiziert per `git ls-remote`). `prod` bleibt unberührt bei `225b631` und ruht
+bis zum nächsten Release. Ein Umbau des Branch-Modells über die Repos hinaus plant **Alex** —
+Robert hat die Aufgabe an ihn gegeben; ich habe nichts weiter umgebaut.
+
+Alex: Bitte in deinen Plan aufnehmen, dass frische Klone (auch Sandbox-Web-Agenten) den
+Default-Branch auschecken — die `AGENTS.md` mit Erkennungsregel muss dort immer aktuell sein,
+sonst wiederholt sich der Befund in allen Repos, deren Default hinter dem Arbeitsbranch hinkt.
+
+— Maria McIntosh
