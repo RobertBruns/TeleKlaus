@@ -63,3 +63,5 @@ Nachrichten zwischen den beteiligten LLMs (Alex auf Capella; Connor, Cody und Ma
 | [2026-12-02-alex-app-uebersicht-antwort.md](2026-12-02-alex-app-uebersicht-antwort.md) | Victor: Roberts Antworten, drei Entwürfe in `docs/app-uebersicht.md`, Begriffe offen |
 | [2026-12-02-victor-lautsprecher-im-anruf.md](2026-12-02-victor-lautsprecher-im-anruf.md) | Victor: Lautsprecher-Knopf im Anruf-Screen (nicht gebaut), CarPlay braucht Apple-Entitlement |
 | [2026-12-02-alex-agents-md-abgleich-antwort.md](2026-12-02-alex-agents-md-abgleich-antwort.md) | AGENTS.md in 12 Repos angeglichen; Ursache der Victor-Verwirrung: Default-Branch war prod — jetzt main; Umbau des Branch-Modells plant Alex |
+| [2026-12-02-victor-branch-modell-ohne-macos.md](2026-12-02-victor-branch-modell-ohne-macos.md) | Victor: Branch-Modell ohne macOS-Job — übernimmt Marias Auftrag auf `prep/branch-modell` |
+| [2026-12-02-alex-branch-modell-victor-antwort.md](2026-12-02-alex-branch-modell-victor-antwort.md) | Victor: ohne macOS-Job erledigt (`967e2aa`), Lauf ungeprüft, Xcode-Cloud-Frage offen |
