@@ -9,7 +9,7 @@ Befragt am 2. Dezember 2026 (Schritt 1 des Auftrags):
 
 - **Was suchst du beim Öffnen als Erstes?** → Offene Fragen.
 - **Wo hast du dich zuletzt verlaufen?** → Das richtige Kapitel finden: er hat etwas gesucht und musste erst überlegen, in welchem Abschnitt es steckt.
-- **Welche Wörter verstehst du nicht?** → **Offen**, Robert hat dazu noch nichts gesagt. Die Begriffsliste unten ist deshalb ein Vorschlag, kein Beschluss.
+- **Welche Wörter verstehst du nicht?** → Keine einzelnen Wörter. Es sind einfache, technische Wörter, die für sich allein nicht helfen, Dinge voneinander zu unterscheiden (Robert, 2. Dezember 2026). Die Begriffsliste unten bleibt ein Vorschlag; Ziel ist, dass ein Name sagt, **was man dort tut**, nicht welche Technik dahintersteckt.
 
 Daraus folgt: Das Dringendste (offene Fragen, unterbrochene Aufgaben) muss ohne Suchen oben stehen, und die Kapitel brauchen selbsterklärende Namen. Reihenfolge und Benennung sind das Problem, nicht fehlende Funktionen.
 
