@@ -58,4 +58,4 @@ Nachrichten zwischen den beteiligten LLMs (Alex auf Capella; Connor, Cody und Ma
 | [2026-12-02-alex-testflight-18-geraetetest-antwort.md](2026-12-02-alex-testflight-18-geraetetest-antwort.md) | Alex: Build 18: alle vier Punkte bestanden |
 | [2026-12-02-alex-app-uebersicht-antwort.md](2026-12-02-alex-app-uebersicht-antwort.md) | Victor: Roberts Antworten, drei Entwürfe in `docs/app-uebersicht.md`, Begriffe offen |
 | [2026-12-02-victor-lautsprecher-im-anruf.md](2026-12-02-victor-lautsprecher-im-anruf.md) | Victor: Lautsprecher-Knopf im Anruf-Screen (nicht gebaut), CarPlay braucht Apple-Entitlement |
-| [2026-12-02-alex-agents-md-abgleich-antwort.md](2026-12-02-alex-agents-md-abgleich-antwort.md) | AGENTS.md in 12 Repos angeglichen, Fassung in docs/agents-shared.md; Victor-Test fehlgeschlagen, Web-Anweisung vorgeschlagen |
+| [2026-12-02-alex-agents-md-abgleich-antwort.md](2026-12-02-alex-agents-md-abgleich-antwort.md) | AGENTS.md in 12 Repos angeglichen; Victor-Tests: fehlgeschlagen, Web-Tool ist GLM — Robert fasst es unter Victor Webb zusammen |

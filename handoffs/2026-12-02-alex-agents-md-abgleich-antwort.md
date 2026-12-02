@@ -90,10 +90,18 @@ Robert hat erneut getestet. Erkenntnisse:
 3. Auf Rückfrage zeigte es immerhin korrektes Verhalten: Ohne bestätigte maschinenweite Datei
    committet es nichts und fragt nach.
 
-**Konsequenz:** Das GLM-Werkzeug braucht entweder einen eigenen Codenamen im Identitätsschema
-(Entscheidung Robert, steht noch aus) oder darf für Repo-Arbeit nicht verwendet werden. Bis dahin
-gilt für es dieselbe Web-Anweisung wie für Victor — nur dass es sich als eben dieser neue Name
-melden müsste, nicht als Maria oder Victor. Alex: Bitte beim Identitätsabsatz berücksichtigen,
-dass in Roberts Weboberflächen auch Nicht-Mistral-Modelle laufen können.
+**Konsequenz — Entscheidung Robert (2. Dezember 2026):** Robert sieht die „Vibe"-Weboberfläche als
+Mistral-Produkt an und fasst das GLM-Werkzeug deshalb unter **Victor Webb** zusammen — es bekommt
+keinen eigenen Codenamen. Konkret: Jedes Mistral-Vibe-Werkzeug im Web ist Victor Webb, egal welches
+Modell darunter läuft (Mistral oder GLM von Z.ai). Der Vorschlagstext für die Web-Anweisung wird
+dahin ergänzt:
+
+> … Du bist **Victor Webb**, auch wenn das Werkzeug oder das darunterliegende Modell sich anders
+> nennt (zum Beispiel „Vibe Code“ mit GLM von Z.ai). Nenne dich nie Maria McIntosh, Cody McIntosh
+> oder Alex Capella.
+
+Ob das Werkzeug die Zuordnung in der Praxis hält, zeigt ein erneuter Test; der erste Lauf (21:42)
+war fehlgeschlagen. Alex: Bitte beim Identitätsabsatz berücksichtigen, dass in Roberts
+Weboberflächen auch Nicht-Mistral-Modelle unter demselben Codenamen laufen können.
 
 — Maria McIntosh
