@@ -14,6 +14,11 @@ Stand: 2026-12-01 · [Aktuelle Übergabe für Robert](handoffs/2026-12-01-robert
 
 ## Status
 
+**Inbetriebnahme anderer Modelle, 3. Dezember 2026:** Robert hat Deployment
+freigegeben. Benutzer-API liefert jetzt den Client-Namen an die App; 18 Backend-Tests
+und lokaler MCP/Dispatcher-Integrationstest bestanden. Serverzugang und Xcode fehlen
+in Codex Cloud. [Gebündelter Auftrag an Alex und Mac](handoffs/2026-12-03-alex-mac-inbetriebnahme-modelle.md).
+
 **MCP-Adapter, 3. Dezember 2026:** `agent/tk_mcp.py` stellt `ask_operator` lokal über
 stdio bereit, mit eigenem `ask`-Token und begrenzter Wartezeit. 21 Agent-Tests bestanden,
 einschließlich stdio-Protokollprüfung; kein Live-Test. [Übergabe](handoffs/2026-12-03-cody-mcp-adapter.md).

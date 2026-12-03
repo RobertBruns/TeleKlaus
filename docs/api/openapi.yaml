@@ -401,7 +401,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Enthält client (registrierter Client-Name oder null bei Sitzungen des vollen Agent-Zugangs)."
       }
     },
     "/api/v1/sessions/{session}": {
@@ -444,7 +445,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Enthält client (registrierter Client-Name oder null bei Sitzungen des vollen Agent-Zugangs)."
       }
     },
     "/api/v1/sessions/{session}/mode": {

@@ -69,6 +69,20 @@ und schließt seine Sitzung; später neu fragen, keine automatische Anrufschleif
 Eine Runde darf höchstens so viele Fragen enthalten wie das Stundenlimit erlaubt.
 Absehbare Fragen bündeln, statt für jede Frage eine neue Sitzung anzulegen.
 
+## Lokaler Integrationstest
+
+Mit Backend-Abhängigkeiten und optionalem MCP-SDK installiert:
+
+```sh
+python -m unittest discover -s tests/integration -v
+```
+
+Dieser Test verbindet das MCP-Werkzeug mit dem echten FastAPI-Dispatcher und einer
+frischen SQLite-Datenbank. Nur HTTP-Transport und Bedienerantwort werden lokal
+ersetzt. Er prüft Client-Name in Benutzer-Liste und Detailansicht, Antwortzustellung,
+Quittierung, geschlossene Sitzung und Fragenkontingent. Keine echten Zugangsdaten,
+kein externer Dienst und kein Telefonanruf sind beteiligt.
+
 ## Anbindung eines weiteren Modells
 
 1. Einen eigenen Zugang mit ausschließlich `ask` auf Styx anlegen; der Token gehört

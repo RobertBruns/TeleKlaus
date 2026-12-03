@@ -35,6 +35,8 @@ class ScopedClientTest(unittest.TestCase):
         upsert = "agent/sessions/upsert"
         self.assertEqual(self.client.post(upsert, headers=self.jobs, json=body).status_code, 403)
         self.assertEqual(self.client.post(upsert, headers=self.ask, json=body).json()["client"], "reviewer")
+        self.assertEqual(self.client.get("sessions", headers=USER).json()[0]["client"], "reviewer")
+        self.assertEqual(self.client.get(f"sessions/{session}", headers=USER).json()["client"], "reviewer")
         self.assertEqual(self.client.post(upsert, headers=self.other, json=body).status_code, 404)
         base = f"agent/sessions/{session}"
         batch = {"id": new_id(), "summary": "Test", "questions": [{"id": new_id(), "prompt": "Farbe?"}]}

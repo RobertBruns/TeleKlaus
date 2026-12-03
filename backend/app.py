@@ -346,7 +346,7 @@ def acknowledge(session: UUID, decision: UUID, client: str | None = AskClient):
 def sessions(all: bool = False):
     with db() as connection:
         return [dict(row) for row in connection.execute(
-            """SELECT id,project,mode,seen FROM sessions WHERE tenant=? AND host=? AND (closed=0 OR ?)
+            """SELECT id,project,mode,seen,client FROM sessions WHERE tenant=? AND host=? AND (closed=0 OR ?)
                ORDER BY seen DESC,id""", (tenant, host, all)
         )]
 
@@ -355,7 +355,7 @@ def sessions(all: bool = False):
 def session_detail(session: UUID):
     with db() as connection:
         row = owned_session(connection, session)
-        return {key: row[key] for key in ("id", "project", "mode", "seen")}
+        return {key: row[key] for key in ("id", "project", "mode", "seen", "client")}
 
 
 @app.patch(prefix + "/sessions/{session}/mode", dependencies=[User])
