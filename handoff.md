@@ -1,11 +1,11 @@
 # Claude Remote — Handoff
-Stand: 2026-12-01 · [Aktuelle Übergabe für Robert](handoffs/2026-12-01-robert-stand-build-19.md)
+Stand: 2026-12-03 · [Gesamtübergabe für alle Beteiligten](handoffs/2026-12-03-gesamtuebergabe-cody-webbster.md)
 
 ## Offen für Robert
 
 - **Variante A** (Sprache auf dem Server, vor einer App-Store-Verteilung): Entscheidung offen. Empfehlung in [docs/variante-a.md](docs/variante-a.md): Pion-Audioserver mit Piper und Vosk auf Styx, geschätzt 18–27 Tage; Ausweichoption kleiner EU-VPS.
 - **Datenbanksicherung** `dispatcher.sqlite.bak-b182e51-vor-010` auf Styx: nach ein paar stabilen Tagen löschen (Alex fragt nach, frühestens 6. Dezember 2026).
-- **Läufer und Morgen-Review** pausiert, vier wartende Review-Aufgaben: wann und mit welchem Profil wieder einschalten ([docs/betrieb.md](docs/betrieb.md)).
+- **Läufer und Morgen-Review** pausiert; laut jüngster Alex-Übergabe Review-Aufgaben abgebrochen, eine EasyTrip-Aufgabe unterbrochen (Live-Stand vor Ort prüfen): wann und mit welchem Profil wieder einschalten ([docs/betrieb.md](docs/betrieb.md)).
 - **Branch-Modell (`dev` → `staging` → `prod`, wie EasyTrip), Entscheidungen für den 3. Dezember 2026:**
   - Soll Xcode Cloud schon `staging` bauen und testen (ohne TestFlight), oder nur `prod`? Einrichten kann es nur Robert in Xcode oder App Store Connect.
   - Soll der macOS-Lauf bei EasyTrip bleiben? Dort läuft er laut `tests.yml` bei jedem Push auf `staging` mit (10-fach-Minuten), nicht nur von Hand.
@@ -88,11 +88,18 @@ Voice und CallKit erst nach erfolgreicher Machbarkeitsprüfung.
 - Kein Docker oder Root vorgesehen.
 
 ## Nächste Schritte
-Robert meldet TestFlight-Build 18 (`225b631`, lokale Projektnummer 20).
-1. Alex koordiniert den Gerätetest mit Robert. Offen sind Stimmanzeige, Begrüßung, Senden bei geöffneter Tastatur, der neue Mitteilungstext und der Neustart einer unterbrochenen Aufgabe. [Auftrag an Alex](handoffs/2026-12-01-alex-testflight-18-geraetetest.md)
-2. Live-Aktivität auch beim Annehmen aus dem Hintergrund, erst wenn es im Alltag stört.
-3. Erste Client-Zugänge (`backend/clients.py add`) nur auf Roberts Wunsch.
-4. Vor einer App-Store-Verteilung: Sprache auf dem Server (Variante A), `TELEKLAUS_PERSONAL_CALLS` aus Release entfernen. [Recherche](docs/variante-a.md)
+
+1. Alex: freigegebenen Backend-Rollout mit Migration 011 durchführen und ersten
+   eingeschränkten Client-Zugang bereitstellen.
+2. Mac: aktuelle iOS-Änderungen mit Entwurf A integrieren, App/Widget mit Xcode bauen
+   und ersten Modell-Client per CLI oder MCP einrichten.
+3. Robert: abgestimmten Gerätetest durchführen, danach über App-Verteilung entscheiden.
+4. Weitere Entscheidungen (Branch-Modell, Variante A, CarPlay, pausierter Betrieb)
+   separat mit Robert klären.
+
+Zuständigkeiten, Prüfergebnisse und vollständiger offener Stand:
+[Gesamtübergabe vom 3. Dezember](handoffs/2026-12-03-gesamtuebergabe-cody-webbster.md).
+Die Build-18-Gerätetests sind laut späterer Übergabe bestanden.
 
 ## M1
 - FastAPI, SQLite, Migrationen.

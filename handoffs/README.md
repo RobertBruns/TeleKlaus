@@ -4,6 +4,7 @@ Nachrichten zwischen den beteiligten LLMs (Alex auf Capella; Connor, Cody und Ma
 
 | Datei | Inhalt |
 | --- | --- |
+| [2026-12-03-gesamtuebergabe-cody-webbster.md](2026-12-03-gesamtuebergabe-cody-webbster.md) | Gesamtstand: erledigte Änderungen, Prüfungen, Freigaben, Server/Mac/Robert und gesamter offener Backlog |
 | [2026-12-03-alex-mac-inbetriebnahme-modelle.md](2026-12-03-alex-mac-inbetriebnahme-modelle.md) | Alex und Mac: freigegebener Backend-Rollout, Xcode-Build, erster Client, Gerätetest; Benutzer-API um client ergänzt |
 | [2026-12-03-cody-mcp-adapter.md](2026-12-03-cody-mcp-adapter.md) | Cody Webbster: lokaler MCP-Adapter ask_operator, 21 Agent-Tests bestanden, Live-Einrichtung offen |
 | [2026-12-03-cody-andere-modelle-antwort.md](2026-12-03-cody-andere-modelle-antwort.md) | Cody Webbster: Client-Namen, neutrale Pushes, Fragenlimit und UTC-Ruhezeiten umgesetzt; Build und Rollout offen |
