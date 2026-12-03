@@ -1,0 +1,2 @@
+# Optional: only required for tk_mcp.py, not for tk-ask or the dispatcher.
+mcp>=1.12,<2

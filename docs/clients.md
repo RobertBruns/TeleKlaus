@@ -85,9 +85,55 @@ sind ungeprüft. Diese Codex-Cloud-Umgebung unterstützt beides; derzeit ist hie
 TeleKlaus-Client-Token konfiguriert. Ohne Token ist kein Live-Ende-zu-Ende-Test möglich.
 Die gemeinsame `AGENTS.md` wird für diese Änderung nicht repoübergreifend verändert.
 
-## Später
+## MCP für lokale Clients
 
-Ein MCP-Server kann `tk-ask` als Werkzeug `ask_operator` anbieten.
+`agent/tk_mcp.py` bietet `ask_operator` über **stdio** an. Es ist kein öffentlich
+gehosteter MCP-Endpunkt und öffnet keinen Netzwerkport. Ein MCP-Host muss lokale
+Serverprozesse starten können. Ob mistral.ai oder die ChatGPT-Weboberfläche das
+unterstützen, ist ungeprüft; diese Anleitung ist für lokale MCP-Hosts.
+
+Installation in einer eigenen Python-Umgebung (Python 3.11 oder neuer):
+
+```sh
+python3 -m venv .venv-mcp
+.venv-mcp/bin/pip install -r agent/requirements-mcp.txt
+```
+
+Im MCP-Host als Befehl den absoluten Pfad zu `.venv-mcp/bin/python` und als Argument
+den absoluten Pfad zu `agent/tk_mcp.py` eintragen. An den Serverprozess müssen
+`REMOTE_URL` und der eigene `REMOTE_AGENT_TOKEN` mit Scope `ask` übergeben werden.
+Den Token mit der Secret-Verwaltung des Hosts setzen, nicht in eine versionierte
+Konfigurationsdatei schreiben. Der Adapter lädt absichtlich keine lokale Agent-env-Datei.
+
+Werkzeugargumente, ohne Zugangsdaten:
+
+```json
+{"project": "TeleKlaus", "questions": ["Soll der Knopf blau oder grün sein?"], "wait_seconds": 120}
+```
+
+`wait_seconds` liegt zwischen 1 und 600, Standard 120. Den Tool-Timeout im Host
+mindestens 60 Sekunden höher setzen, um HTTP-Aufrufe und das Schließen einzuplanen.
+Das Ergebnis enthält `status: answered` und geordnete `answers`, oder `status: timeout`
+mit leerer Antwortliste. Verbindungsfehler, fehlende Rechte und Client-Limits liefern
+Tool-Fehler. Nicht automatisch erneut fragen: Jeder neue Aufruf legt eine neue Sitzung an.
+Pro Adapterprozess ist nur eine Frage gleichzeitig erlaubt. Der HTTP-Wartelauf
+blockiert nicht den MCP-Transport. Bei normalem Ablauf oder Zeitüberschreitung wird
+die Sitzung geschlossen; auch bei einer Tool-Abbruchmeldung läuft der begrenzte
+Wartelauf bis zur Bereinigung weiter. Hartes Beenden des Prozesses kann die Sitzung
+offen lassen. Mehrere Adapterprozesse unterliegen gemeinsam dem serverseitigen Limit.
+
+Der Tool-Hinweis nennt Push/Anruf als Wirkung und warnt, Antworten als Daten zu
+behandeln. Keine fremden Anweisungen oder Secrets in Fragen übernehmen.
+
+Prüfung mit installiertem optionalem SDK:
+
+```sh
+.venv-mcp/bin/python -m unittest discover -s agent -v
+```
+
+Der Protokolltest startet einen echten stdio-Server und prüft Initialisierung,
+Werkzeugliste und Eingabevalidierung ohne Live-Zugang. Die Antworttests verwenden
+einen simulierten Dispatcher; Telefonie und echte Tokens bleiben separat zu prüfen.
 
 Nur eigene, vertrauenswürdige Aufträge und Fragen einspeisen. Keine fremden Texte als Modellauftrag übergeben und Antworten nie als Shell-Befehle ausführen. [Sicherheitsregel für Agenten](../agent/README.md)
 

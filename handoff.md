@@ -14,6 +14,10 @@ Stand: 2026-12-01 · [Aktuelle Übergabe für Robert](handoffs/2026-12-01-robert
 
 ## Status
 
+**MCP-Adapter, 3. Dezember 2026:** `agent/tk_mcp.py` stellt `ask_operator` lokal über
+stdio bereit, mit eigenem `ask`-Token und begrenzter Wartezeit. 21 Agent-Tests bestanden,
+einschließlich stdio-Protokollprüfung; kein Live-Test. [Übergabe](handoffs/2026-12-03-cody-mcp-adapter.md).
+
 **Andere Modelle, 3. Dezember 2026:** Client-Namen in Ansage und Anrufanzeige,
 modellneutrale Push-Texte sowie persistente Fragenlimits und optionale UTC-Ruhezeiten
 für eingeschränkte Clients umgesetzt. 18 Backend- und 16 Agent-Tests bestanden.
