@@ -13,6 +13,12 @@ Stand: 2026-12-01 · [Aktuelle Übergabe für Robert](handoffs/2026-12-01-robert
 - **App-Übersicht:** Robert hat am 2. Dezember 2026 Entwurf A (Tabs) gewählt. Cody baut und prüft ihn ([Auftrag](handoffs/2026-12-02-cody-entwurf-a-bauen.md)); danach Gerätetest am iPhone, dann entscheidet Robert über `main`/`prod`. Offen: welche Wörter Robert nicht versteht (Begriffe).
 
 ## Status
+
+**Andere Modelle, 3. Dezember 2026:** Client-Namen in Ansage und Anrufanzeige,
+modellneutrale Push-Texte sowie persistente Fragenlimits und optionale UTC-Ruhezeiten
+für eingeschränkte Clients umgesetzt. 18 Backend- und 16 Agent-Tests bestanden.
+Swift nicht gebaut; Xcode-/Gerätetest, Rollout mit Migration 011 und echte Client-Tokens
+stehen aus. [Umsetzung und Inbetriebnahme](handoffs/2026-12-03-cody-andere-modelle-antwort.md).
 **Sitzungsübergabe 3. Dezember 2026:** [handoffs/2026-12-03-alex-sitzungsuebergabe.md](handoffs/2026-12-03-alex-sitzungsuebergabe.md) — Stand, offene Entscheidungen und die Änderungen, damit auch andere Modelle den Dienst nutzen können.
 
 **Neu am 2. Dezember 2026:** Anruf-Screen hat einen Lautsprecher-Knopf (Hörer/Lautsprecher umschalten), auf `main`, nicht gebaut; Geräteprüfung offen. [Übergabe](handoffs/2026-12-02-victor-lautsprecher-im-anruf.md) · CarPlay braucht vorab die CarPlay-Entitlements von Apple.

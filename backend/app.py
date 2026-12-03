@@ -4,6 +4,7 @@ import os
 import sqlite3
 import time
 from contextlib import contextmanager
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
@@ -256,6 +257,35 @@ def close_agent_session(session: UUID, client: str | None = AskClient):
     return close_session(session, client)
 
 
+def admit_questions(connection, client, batch, count):
+    if client is None:
+        return
+    try:
+        policy = read_clients(Path(os.environ["REMOTE_CLIENTS_FILE"]))[client]
+    except (OSError, ValueError, KeyError):
+        raise HTTPException(401, "Client access changed")
+    now = int(time.time())
+    quiet = policy.get("quiet_hours_utc")
+    if quiet:
+        hour = datetime.fromtimestamp(now, timezone.utc).hour
+        start, end = quiet
+        blocked = start <= hour < end if start < end else hour >= start or hour < end
+        if blocked:
+            retry = ((end - hour) % 24) * 3600 - now % 3600
+            raise HTTPException(429, "Client quiet hours (UTC)", {"Retry-After": str(retry)})
+    usage = connection.execute(
+        """SELECT at,questions FROM client_questions
+           WHERE tenant=? AND host=? AND client=? AND at>? ORDER BY at""",
+        (tenant, host, client, now - 3600),
+    ).fetchall()
+    if sum(row["questions"] for row in usage) + count > policy.get("questions_per_hour", 20):
+        retry = max(1, usage[0]["at"] + 3600 - now) if usage else 3600
+        raise HTTPException(429, "Client question limit reached", {"Retry-After": str(retry)})
+    connection.execute("DELETE FROM client_questions WHERE at<=?", (now - 3600,))
+    connection.execute("INSERT INTO client_questions VALUES(?,?,?,?,?,?)",
+                       (str(batch), tenant, host, client, now, count))
+
+
 @app.post(prefix + "/agent/sessions/{session}/batches")
 def create_batch(session: UUID, data: BatchInput, client: str | None = AskClient):
     document = data.model_dump_json(exclude={"id"})
@@ -272,6 +302,7 @@ def create_batch(session: UUID, data: BatchInput, client: str | None = AskClient
                 raise HTTPException(409, "Session closed")
             if owner["mode"] != "autonomous":
                 raise HTTPException(409, "Session requires autonomous opt-in")
+            admit_questions(connection, client, data.id, len(data.questions))
             connection.execute("INSERT INTO batches VALUES(?,?,?)", (str(data.id), str(session), document))
             event(connection, session, "question", data.id)
         return public_batch(batch_row(connection, data.id))

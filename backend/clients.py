@@ -19,6 +19,17 @@ def token_digest(token):
     return hashlib.sha256(token.encode()).hexdigest()
 
 
+def validate_policy(entry):
+    limit = entry.get("questions_per_hour", 20)
+    if type(limit) is not int or not 1 <= limit <= 1000:
+        raise ValueError("questions_per_hour muss zwischen 1 und 1000 liegen.")
+    quiet = entry.get("quiet_hours_utc")
+    if quiet is not None and (not isinstance(quiet, list) or len(quiet) != 2
+                             or any(type(hour) is not int or not 0 <= hour <= 23 for hour in quiet)
+                             or quiet[0] == quiet[1]):
+        raise ValueError("quiet_hours_utc braucht zwei verschiedene Stunden von 0 bis 23.")
+
+
 def read_clients(path):
     with path.open() as file:
         mode = os.fstat(file.fileno()).st_mode
@@ -35,6 +46,7 @@ def read_clients(path):
                 and all(scope in SCOPES for scope in entry["scopes"])
                 and entry["sha256"] not in digests):
             raise ValueError("Ungültiger Eintrag in der Client-Datei.")
+        validate_policy(entry)
         digests.add(entry["sha256"])
     return data
 
@@ -52,7 +64,7 @@ def write_clients(path, clients):
             temporary.unlink(missing_ok=True)
 
 
-def change_clients(path, command, name, scopes):
+def change_clients(path, command, name, scopes, policy=None):
     lock_path = path.with_name(path.name + ".lock")
     with lock_path.open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -70,6 +82,8 @@ def change_clients(path, command, name, scopes):
             raise ValueError("Client-Name bereits vergeben.")
         token = secrets.token_urlsafe(32)
         clients[name] = {"sha256": token_digest(token), "scopes": sorted(set(scopes))}
+        clients[name].update(policy or {})
+        validate_policy(clients[name])
         write_clients(path, clients)
         return token
 
@@ -81,6 +95,8 @@ def main(argv=None):
     add = commands.add_parser("add")
     add.add_argument("name")
     add.add_argument("--scope", choices=SCOPES, action="append", required=True)
+    add.add_argument("--questions-per-hour", type=int, default=20)
+    add.add_argument("--quiet-hours-utc", type=int, nargs=2, metavar=("START", "END"))
     commands.add_parser("list")
     remove = commands.add_parser("remove")
     remove.add_argument("name")
@@ -99,7 +115,9 @@ def main(argv=None):
         else:
             if not NAME.fullmatch(args.name):
                 parser.error("Ungültiger Client-Name.")
-            token = change_clients(path, args.command, args.name, getattr(args, "scope", ()))
+            token = change_clients(path, args.command, args.name, getattr(args, "scope", ()),
+                                   {"questions_per_hour": args.questions_per_hour,
+                                    "quiet_hours_utc": args.quiet_hours_utc} if args.command == "add" else None)
             if token:
                 print(token)
     except (OSError, ValueError) as error:

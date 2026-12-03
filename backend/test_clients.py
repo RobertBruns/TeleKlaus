@@ -93,3 +93,55 @@ class ScopedClientTest(unittest.TestCase):
         self.assertEqual(self.client.post("agent/sessions/upsert", headers=self.ask, json={
             "id": new_id(), "project": "Test", "mode": "autonomous"}).status_code, 401)
         self.assertEqual(self.client.get("agent/projects", headers=AGENT).status_code, 200)
+
+    def submit_questions(self, headers, count=1):
+        session = new_id()
+        self.assertEqual(self.client.post("agent/sessions/upsert", headers=headers, json={
+            "id": session, "project": "Test", "mode": "autonomous"}).status_code, 200)
+        body = {"id": new_id(), "summary": "Test", "questions": [
+            {"id": new_id(), "prompt": "Weiter?"} for _ in range(count)]}
+        path = f"agent/sessions/{session}/batches"
+        return path, body
+
+    def test_limit_counts_questions_across_sessions_and_keeps_retries_idempotent(self):
+        from app import db
+        path, body = self.submit_questions(self.ask, 20)
+        with patch("app.time.time", return_value=10000):
+            self.assertEqual(self.client.post(path, headers=self.ask, json=body).status_code, 200)
+            self.assertEqual(self.client.post(path, headers=self.ask, json=body).status_code, 200)
+            blocked_path, blocked = self.submit_questions(self.ask)
+            response = self.client.post(blocked_path, headers=self.ask, json=blocked)
+            self.assertEqual(response.status_code, 429)
+            self.assertEqual(response.headers["Retry-After"], "3600")
+            other_path, other = self.submit_questions(self.other)
+            self.assertEqual(self.client.post(other_path, headers=self.other, json=other).status_code, 200)
+        with db() as connection:
+            self.assertIsNone(connection.execute("SELECT 1 FROM batches WHERE id=?", (blocked["id"],)).fetchone())
+            self.assertIsNone(connection.execute("SELECT 1 FROM events WHERE subject=?", (blocked["id"],)).fetchone())
+        with patch("app.time.time", return_value=13600):
+            self.assertEqual(self.client.post(blocked_path, headers=self.ask, json=blocked).status_code, 200)
+
+    def test_quiet_hours_wrap_midnight_and_do_not_block_read_or_close(self):
+        from clients import write_clients
+        registry = read_clients(self.clients)
+        registry["reviewer"].update(quiet_hours_utc=[22, 7], questions_per_hour=2)
+        write_clients(self.clients, registry)
+        path, body = self.submit_questions(self.ask)
+        for hour in (22, 23, 0, 6):
+            with patch("app.time.time", return_value=hour * 3600):
+                result = self.client.post(path, headers=self.ask, json=body)
+                self.assertEqual(result.status_code, 429)
+                self.assertGreater(int(result.headers["Retry-After"]), 0)
+                self.assertEqual(self.client.get(path.replace("batches", "decisions"), headers=self.ask).status_code, 200)
+        with patch("app.time.time", return_value=7 * 3600):
+            self.assertEqual(self.client.post(path, headers=self.ask, json=body).status_code, 200)
+        with patch("app.time.time", return_value=22 * 3600):
+            self.assertEqual(self.client.post(path, headers=self.ask, json=body).status_code, 200)
+            self.assertEqual(self.client.post(path.replace("batches", "close"), headers=self.ask).status_code, 200)
+
+    def test_invalid_policy_is_rejected(self):
+        from clients import validate_policy
+        for policy in ({"questions_per_hour": 0}, {"questions_per_hour": True},
+                       {"quiet_hours_utc": [22, 22]}, {"quiet_hours_utc": [24, 7]}):
+            with self.assertRaises(ValueError):
+                validate_policy(policy)

@@ -15,7 +15,7 @@ Beispiel für eine Anweisung an ein Sprachmodell: „Wenn du eine Entscheidung v
 
 ## HTTP
 
-Clients ohne Shell wie KlausGPT können die HTTP-Endpunkte mit einem eigenen Client-Token als Bearer-Token aufrufen. Pfade und Datenformate stehen in der [OpenAPI-Datei](api/openapi.yaml).
+Clients ohne Shell können die HTTP-Endpunkte mit einem eigenen Client-Token als Bearer-Token aufrufen. Pfade und Datenformate stehen in der [OpenAPI-Datei](api/openapi.yaml).
 
 | Scope | Zugriff |
 | --- | --- |
@@ -38,6 +38,53 @@ python backend/clients.py remove mein-client
 
 `add` gibt den Token einmal aus. Direkt im Secret-Speicher des Clients ablegen. `remove` sperrt den Zugang ab der nächsten Anfrage. Soll ein anderer Client an seine Stelle treten, einen neuen Namen wählen, weil die Zuordnung gespeicherter Sitzungen und Aufträge am Namen hängt.
 
+## Identität und Schutz vor zu vielen Fragen
+
+Der registrierte Client-Name wird vom Token bestimmt, nicht vom Fragetext. Die App
+liest ihn aus `session.client` und nennt ihn im Gespräch. Bei alten Sitzungen ohne
+Client bleibt „Claude“ als Rückfall erhalten. Push-Mitteilungen bleiben neutral
+und enthalten weder Client-Namen noch Fragen oder Projektnamen.
+
+Jeder eingeschränkte Client darf standardmäßig 20 Fragen in einem gleitenden
+Stundenfenster senden, über alle seine Sitzungen hinweg. Das gilt auch für bereits
+registrierte Clients. Der volle Agent-Zugang bleibt unverändert. Die Zählung liegt
+in SQLite (Migration 011) und überlebt einen Serverneustart. Identische Batch-Retries
+werden nicht erneut gezählt. Abgelehnte Batches erzeugen keine Ereignisse oder Pushes.
+
+Beim Anlegen lassen sich Grenze und optionale Ruhezeit festlegen:
+
+```sh
+python backend/clients.py add cody-webbster --scope ask --questions-per-hour 10 --quiet-hours-utc 22 7
+```
+
+Ruhezeiten gelten in **UTC**, Beginn einschließlich, Ende ausschließlich, auch über
+Mitternacht; es gibt keine automatische Sommerzeitumstellung. Ohne Ruhezeit-Angabe
+bleibt der Client rund um die Uhr erreichbar. In der bestehenden Client-Datei können
+`questions_per_hour` (1–1000) und `quiet_hours_utc` (zwei verschiedene Stunden 0–23)
+angepasst werden, ohne Tokenwechsel oder Neustart. Modus 0600 beibehalten.
+
+HTTP 429 enthält `Retry-After` in Sekunden. Entscheidungen lesen, quittieren und
+Sitzungen schließen bleibt erlaubt. `tk-ask` beendet sich dabei mit Exitcode 1
+und schließt seine Sitzung; später neu fragen, keine automatische Anrufschleife.
+Eine Runde darf höchstens so viele Fragen enthalten wie das Stundenlimit erlaubt.
+Absehbare Fragen bündeln, statt für jede Frage eine neue Sitzung anzulegen.
+
+## Anbindung eines weiteren Modells
+
+1. Einen eigenen Zugang mit ausschließlich `ask` auf Styx anlegen; der Token gehört
+   in den Secret-Speicher der jeweiligen Laufzeit, niemals in Chat oder Repository.
+2. Python 3.11 oder neuer bereitstellen. `agent/tk_ask.py` und `agent/tk_claude.py`
+   müssen nebeneinander liegen; `tk-ask` startet trotz dieses Imports kein Claude.
+3. `REMOTE_URL=https://teleklaus.rand.uber.space` und `REMOTE_AGENT_TOKEN` als
+   Laufzeitgeheimnis setzen, ausgehendes HTTPS zu diesem Host erlauben.
+4. Dem Modell die oben gezeigte Anweisung geben und einen abgestimmten Gerätetest
+   durchführen: Client-Name, Frage, Antwort, Quittierung und geschlossene Sitzung prüfen.
+
+Die Bereitstellungsmöglichkeiten für Secrets und ausgehendes HTTPS auf mistral.ai
+sind ungeprüft. Diese Codex-Cloud-Umgebung unterstützt beides; derzeit ist hier kein
+TeleKlaus-Client-Token konfiguriert. Ohne Token ist kein Live-Ende-zu-Ende-Test möglich.
+Die gemeinsame `AGENTS.md` wird für diese Änderung nicht repoübergreifend verändert.
+
 ## Später
 
 Ein MCP-Server kann `tk-ask` als Werkzeug `ask_operator` anbieten.
@@ -47,3 +94,5 @@ Nur eigene, vertrauenswürdige Aufträge und Fragen einspeisen. Keine fremden Te
 ## Fragen fürs Ohr
 
 Fragen werden am Telefon auf Deutsch vorgelesen. Kurz und so formulieren, wie man sie am Telefon stellt: keine Pfade, kein Code, keine Klammern, Abkürzungen oder Markdown, Auswahl aussprechen („Deutsch oder Englisch?“). Mehrere absehbare Fragen in einem `tk-ask`-Aufruf bündeln, statt mehrmals anzurufen.
+
+— Cody Webbster

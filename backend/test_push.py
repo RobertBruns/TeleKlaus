@@ -30,8 +30,8 @@ class OutcomeTest(unittest.TestCase):
 
 class AlertTextTest(unittest.TestCase):
     def test_text_depends_on_event_kind_only(self):
-        self.assertEqual(alert_text("question"), "Claude hat eine Frage")
-        self.assertEqual(alert_text("attention"), "Claude wartet auf dich")
+        self.assertEqual(alert_text("question"), "Eine neue Frage wartet")
+        self.assertEqual(alert_text("attention"), "Eine Sitzung wartet auf dich")
         self.assertEqual(alert_text("progress"), "Neue Aktivität")
 
 

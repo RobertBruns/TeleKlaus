@@ -12,6 +12,8 @@ private struct Session: Decodable, Identifiable {
     let id: String
     let project: String
     var mode: String
+    let client: String?
+    var callerName: String { client ?? "Claude" }
 }
 
 private struct Question: Decodable, Identifiable {
@@ -40,11 +42,11 @@ private struct Event: Decodable, Identifiable {
         switch kind {
         case "question": "Frage gestellt"
         case "decision": "Antwort gesendet"
-        case "acknowledged": "Claude hat bestätigt"
+        case "acknowledged": "Antwort bestätigt"
         case "complete": "Fertig"
         case "error": "Fehler"
-        case "attention": "Claude wartet"
-        case "resumed": "Claude arbeitet weiter"
+        case "attention": "Sitzung wartet"
+        case "resumed": "Arbeit fortgesetzt"
         default: "Ereignis"
         }
     }
@@ -852,6 +854,7 @@ private struct AnswerSheet: View {
 private struct ActiveCall {
     let id: UUID
     let startedAt = Date()
+    var caller = "TeleKlaus"
     var project: String?
 }
 
@@ -871,7 +874,7 @@ private struct ActiveCallOverlay: ViewModifier {
                                 .font(.largeTitle)
                                 .foregroundStyle(.green)
                                 .accessibilityHidden(true)
-                            Text("Claude").font(.largeTitle).bold()
+                            Text(call.caller).font(.largeTitle).bold()
                             Text(call.project ?? "Verbindung wird aufgebaut …")
                                 .foregroundStyle(.secondary)
                             Text(call.startedAt, style: .timer)
@@ -933,6 +936,7 @@ private final class VoiceCalls: NSObject, ObservableObject, PKPushRegistryDelega
     private let enabledKey = "voiceCallsEnabled"
 
     private struct CallContent {
+        let caller: String
         let project: String
         let batch: Batch?
     }
@@ -1034,8 +1038,8 @@ private final class VoiceCalls: NSObject, ObservableObject, PKPushRegistryDelega
             let eventID = (payload.dictionaryPayload["event_id"] as? String).flatMap(UUID.init(uuidString:))
             let incomingID = eventID ?? UUID()
             let update = CXCallUpdate()
-            update.remoteHandle = CXHandle(type: .generic, value: "Claude")
-            update.localizedCallerName = "Claude"
+            update.remoteHandle = CXHandle(type: .generic, value: "TeleKlaus")
+            update.localizedCallerName = "TeleKlaus"
             update.supportsHolding = false
             update.supportsGrouping = false
             update.supportsUngrouping = false
@@ -1071,12 +1075,17 @@ private final class VoiceCalls: NSObject, ObservableObject, PKPushRegistryDelega
         guard event.id.lowercased() == id.uuidString.lowercased(),
               UUID(uuidString: event.session) != nil else { throw CancellationError() }
         let session = try await connection.fetch("/sessions/\(event.session)", as: Session.self)
-        if event.kind == "attention" { return CallContent(project: session.project, batch: nil) }
+        guard callID == id else { throw CancellationError() }
+        let update = CXCallUpdate()
+        update.remoteHandle = CXHandle(type: .generic, value: session.callerName)
+        update.localizedCallerName = session.callerName
+        provider.reportCall(with: id, updated: update)
+        if event.kind == "attention" { return CallContent(caller: session.callerName, project: session.project, batch: nil) }
         guard event.kind == "question", UUID(uuidString: event.subject) != nil else { throw CancellationError() }
         let batch = try await connection.fetch("/question-batches/\(event.subject)", as: Batch.self)
         guard batch.id == event.subject, batch.session == session.id, batch.state == "open",
               !batch.questions.isEmpty else { throw CancellationError() }
-        return CallContent(project: session.project, batch: batch)
+        return CallContent(caller: session.callerName, project: session.project, batch: batch)
     }
 
     nonisolated func provider(_ provider: CXProvider, perform action: CXAnswerCallAction) {
@@ -1159,9 +1168,10 @@ private final class VoiceCalls: NSObject, ObservableObject, PKPushRegistryDelega
         do {
             let context = try await content.value
             try Task.checkCancellation()
+            activeCall?.caller = context.caller
             activeCall?.project = context.project
             if let batch = context.batch {
-                try await voice.greet(project: context.project, questionCount: batch.questions.count)
+                try await voice.greet(caller: context.caller, project: context.project, questionCount: batch.questions.count)
                 let answers: [AnswerRow]
                 do {
                     answers = try await voice.collect(batch.questions)
@@ -1186,9 +1196,9 @@ private final class VoiceCalls: NSObject, ObservableObject, PKPushRegistryDelega
                     try await voice.say("Der Versand konnte nicht bestätigt werden. Prüfe die Frage in TeleKlaus.")
                     throw error
                 }
-                try await voice.say("Danke, ich gebe das an Claude weiter.")
+                try await voice.say("Danke, ich gebe das an \(context.caller) weiter.")
             } else {
-                try await voice.say("Hallo \(GermanVoice.recipientName), Claude wartet im Projekt \(context.project) auf dich. Schau bitte in die Claude-App.")
+                try await voice.say("Hallo \(GermanVoice.recipientName), \(context.caller) wartet im Projekt \(context.project) auf dich. Schau bitte in TeleKlaus.")
             }
             finish(id, reason: .remoteEnded)
         } catch {
@@ -1274,9 +1284,9 @@ private final class GermanVoice {
         return name.isEmpty ? "Robert" : name
     }
 
-    func greet(project: String, questionCount: Int) async throws {
+    func greet(caller: String = "TeleKlaus", project: String, questionCount: Int) async throws {
         let count = questionCount == 1 ? "eine kurze Frage" : "\(questionCount) kurze Fragen"
-        try await say("Hallo \(Self.recipientName), hier ist Claude aus dem Projekt \(project). Ich habe \(count).")
+        try await say("Hallo \(Self.recipientName), hier ist \(caller) aus dem Projekt \(project). Ich habe \(count).")
     }
 
     func say(_ text: String) async throws {

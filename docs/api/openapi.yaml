@@ -197,6 +197,17 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Client question limit or UTC quiet hours; no batch or push is created. Retry-After gives seconds until retry.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until retry"
+              }
+            }
           }
         }
       }
