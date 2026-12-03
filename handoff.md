@@ -13,6 +13,8 @@ Stand: 2026-12-01 · [Aktuelle Übergabe für Robert](handoffs/2026-12-01-robert
 - **App-Übersicht:** Robert hat am 2. Dezember 2026 Entwurf A (Tabs) gewählt. Cody baut und prüft ihn ([Auftrag](handoffs/2026-12-02-cody-entwurf-a-bauen.md)); danach Gerätetest am iPhone, dann entscheidet Robert über `main`/`prod`. Offen: welche Wörter Robert nicht versteht (Begriffe).
 
 ## Status
+**Sitzungsübergabe 3. Dezember 2026:** [handoffs/2026-12-03-alex-sitzungsuebergabe.md](handoffs/2026-12-03-alex-sitzungsuebergabe.md) — Stand, offene Entscheidungen und die Änderungen, damit auch andere Modelle den Dienst nutzen können.
+
 **Neu am 2. Dezember 2026:** Anruf-Screen hat einen Lautsprecher-Knopf (Hörer/Lautsprecher umschalten), auf `main`, nicht gebaut; Geräteprüfung offen. [Übergabe](handoffs/2026-12-02-victor-lautsprecher-im-anruf.md) · CarPlay braucht vorab die CarPlay-Entitlements von Apple.
 
 **Pausiert seit 2. Dezember 2026:** Läufer (`tk-job run`) und Morgen-Review sind auf Capella ausgeschaltet (Cron auskommentiert), bis Robert sie wieder freigibt; Einzelheiten und Wiedereinschalten in [docs/betrieb.md](docs/betrieb.md). Nicht von sich aus wieder einschalten. Gerätetest von Build 18: Punkte 1–3 bestanden ([Antwort](handoffs/2026-12-02-alex-testflight-18-geraetetest-antwort.md)), Punkt 4 (unterbrochene Aufgabe) ebenfalls bestanden, mit Feinschliff-Vorschlag für den Dialog.
