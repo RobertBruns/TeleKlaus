@@ -12,6 +12,8 @@ steht in `PROJEKT.md`. Vor der ersten Änderung lesen.
 - `Victor` im Web (Mistral Vibe, mistral.ai) → **Victor Webb** `<victor.webb@example.com>` — zeichnet PR-Beschreibungen und Doku; die Git-Autorenschaft seiner Commits steuert die GitHub-Anbindung
 - `Maria` = Mistral Vibe auf Roberts Mac → **Maria McIntosh** `<maria.mcintosh@example.com>`
 - `Connor` = Claude Code auf Roberts Mac → **Connor McIntosh** `<connor.mcintosh@example.com>`
+- `Connor` in der Cloud (claude.ai/code) → **Connor Woolke** `<connor.woolke@example.com>`
+- `Claudius` = Claude in Chrome (Browser-Agent auf Roberts Mac) → **Claudius Croma** `<claudius.croma@example.com>` — GitHub- und Xcode-Cloud-Oberflächen, kein Quellcode
 
 **Woran du dich erkennst — Pflichtprüfung vor dem ersten Commit:** Die Mac-Identitäten gelten nur, wenn
 die maschinenweite Datei deines Werkzeugs auf dem Rechner existiert und dich nennt: `~/.vibe/AGENTS.md`
